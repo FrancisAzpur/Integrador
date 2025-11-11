@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registrar Entrada de Vehículo - Los Portales</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../assets/css/RegistrarEntradaVehiculo.css">
+    <link rel="stylesheet" href="../assets/css/common-buttons.css">
+</head>
+
+<body>
+    <header class="custom-header">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <div class="d-flex align-items-center logo-container">
+                        <!-- Inline SVG logo con degradado para mantener nitidez y poder animar colores -->
+                        <div class="logo-svg me-3" aria-hidden="true" title="Los Portales">
+                            <svg width="140" height="60" viewBox="0 0 300 100" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Los Portales logo">
+                                <defs>
+                                    <linearGradient id="gp" x1="0%" x2="100%" y1="0%" y2="100%">
+                                        <stop offset="0%" stop-color="#114488" />
+                                        <stop offset="50%" stop-color="#1a5bb3" />
+                                        <stop offset="100%" stop-color="#00b4d8" />
+                                    </linearGradient>
+                                    <filter id="f1" x="-20%" y="-20%" width="140%" height="140%">
+                                        <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#000" flood-opacity="0.15"/>
+                                    </filter>
+                                </defs>
+                                <rect x="6" y="6" rx="14" ry="14" width="288" height="88" fill="url(#gp)" filter="url(#f1)" />
+                                <text x="36" y="60" font-family="Segoe UI, Tahoma, Geneva, Verdana, sans-serif" font-size="34" fill="#fff" font-weight="700">Los Portales</text>
+                            </svg>
+                        </div>
+                        <h1 class="h3 mb-0">Panel de Operario - Los Portales</h1>
+                    </div>
+                </div>
+                <!-- top-right header button removed to avoid duplication; using card-level 'Volver' button instead -->
+            </div>
+        </div>
+    </header>
+
+    <div class="main-container">
+        <div class="container">
+            <div class="elegant-card">
+                <div class="card-header">
+                    <a href="operario.html" class="back-btn">
+                        <i class="fas fa-arrow-left me-2"></i>Volver
+                    </a>
+                    <h2><i class="fas fa-car me-2"></i>Registrar Entrada de Vehículo</h2>
+                </div>
+
+                <div class="card-body">
+                    <div class="content-wrapper compact">
+                        <div class="alert-elegant small text-muted mb-3">
+                            <i class="fas fa-info-circle me-1"></i> Rellena los campos y pulsa <strong>Registrar</strong>.
+                        </div>
+
+                        <form id="register-entry-form" class="compact-form">
+                            <!-- Compact layout: dos columnas en desktop, apilado en móvil -->
+                            <div class="form-row-custom compact mb-3">
+                                <div class="form-group">
+                                    <label for="dni" class="form-label">DNI</label>
+                                    <input type="text" class="form-control form-control-sm" id="dni" name="dni" placeholder="DNI" required>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="telefono" class="form-label">Teléfono</label>
+                                    <input type="tel" class="form-control form-control-sm" id="telefono" name="telefono" placeholder="Teléfono" required>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="nombre" class="form-label">Nombre</label>
+                                    <input type="text" class="form-control form-control-sm" id="nombre" name="nombre" placeholder="Nombre" required>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="primerApellido" class="form-label">1er Apellido</label>
+                                    <input type="text" class="form-control form-control-sm" id="primerApellido" name="primerApellido" placeholder="Apellido" required>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="segundoApellido" class="form-label">2º Apellido</label>
+                                    <input type="text" class="form-control form-control-sm" id="segundoApellido" name="segundoApellido" placeholder="Apellido (opcional)" >
+                                </div>
+                            </div>
+
+                            <div class="form-row-custom compact mb-3">
+                                <div class="form-group">
+                                    <label for="placa" class="form-label">Placa</label>
+                                    <input type="text" class="form-control form-control-sm" id="placa" name="placa" placeholder="ABC-123 / ABC123" required>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="tipoVehiculoId" class="form-label">Tipo</label>
+                                    <select class="form-select form-select-sm" id="tipoVehiculoId" name="tipoVehiculoId" required>
+                                        <option value="">Tipo</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="form-row-custom compact mb-3">
+                                <div class="form-group">
+                                    <label for="espacioId" class="form-label">Espacio</label>
+                                    <select class="form-select form-select-sm" id="espacioId" name="espacioId" required>
+                                        <option value="">Espacio</option>
+                                    </select>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="horaEntrada" class="form-label">Hora</label>
+                                    <input type="datetime-local" class="form-control form-control-sm" id="horaEntrada" name="horaEntrada" data-autonow="true" data-limit="no-past" required>
+                                </div>
+                            </div>
+
+                            <div class="form-group mb-3">
+                                <label for="observaciones" class="form-label small">Observaciones</label>
+                                <input type="text" class="form-control form-control-sm" id="observaciones" name="observaciones" placeholder="(opcional)">
+                            </div>
+
+                            <div class="d-flex gap-2">
+                                <button type="submit" class="btn btn-elegant btn-sm flex-grow-1">
+                                    <i class="fas fa-sign-in-alt me-2"></i>Registrar
+                                </button>
+                                <a href="operario.html" class="btn btn-outline-elegant btn-sm">
+                                    <i class="fas fa-times me-1"></i>Cancelar
+                                </a>
+                            </div>
+                        </form>
+
+                        <!-- Tabla de Registros Insertados -->
+                        <div class="mt-5">
+                            <h4 class="section-title mb-3"><i class="fas fa-table me-2"></i>Registros de Entrada
+                                Recientes</h4>
+                            <div class="table-responsive">
+                                <table class="table table-striped table-hover" id="registros-table">
+                                    <thead class="table-dark">
+                                        <tr>
+                                            <th>DNI</th>
+                                            <th>Nombre Completo</th>
+                                            <th>Teléfono</th>
+                                            <th>Placa</th>
+                                            <th>Tipo Vehículo</th>
+                                            <th>Espacio</th>
+                                            <th>Hora Entrada</th>
+                                            <th>Observaciones</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <!-- Aquí se agregarán las filas dinámicamente -->
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div id="no-records" class="text-center text-muted mt-3">
+                                <i class="fas fa-info-circle me-2"></i>No hay registros aún. Registra una entrada para
+                                ver los datos aquí.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script type="module" src="../js/registroEntrada.js"></script>
+</body>
+
+</html>

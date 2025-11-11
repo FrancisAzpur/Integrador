@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Base de Datos - Parking System</title>
+    <link rel="stylesheet" href="../assets/css/mostrarBD.css">
+</head>
+<body>
+    <div class="myheader">
+        <div class="mycontainer">
+            <h1>🗄️ Mostrando Base de Datos</h1>
+            <p>Sistema de Gestión de Estacionamiento</p>
+        </div>
+    </div>
+
+    <div class="mycontainer padding-xl">
+        <!-- Navegación -->
+        <div class="view-navigation">
+            <button id="btn-operarios" class="view-btn active" onclick="cambiarVista('operarios')">
+                👥 Operarios
+            </button>
+            <button id="btn-clientes" class="view-btn" onclick="cambiarVista('clientes')">
+                🧑‍💼 Clientes
+            </button>
+            <button id="btn-vehiculos" class="view-btn" onclick="cambiarVista('vehiculos')">
+                🚗 Vehículos
+            </button>
+            <button id="btn-registros" class="view-btn" onclick="cambiarVista('registros')">
+                📋 Registros
+            </button>
+            <button id="btn-espacios" class="view-btn" onclick="cambiarVista('espacios')">
+                🅿️ Espacios
+            </button>
+        </div>
+
+        <!-- Tabla de datos -->
+        <div class="table-container">
+            <table id="data-table">
+                <thead>
+                    <!-- Encabezados dinámicos -->
+                </thead>
+                <tbody>
+                    <tr><td colspan="10" class="loading">⏳ Cargando...</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Botón volver -->
+        <div class="action-buttons">
+            <a href="administrador.html" class="btn-back">← Volver al Panel</a>
+        </div>
+    </div>
+
+    <!-- Modal Editar Contraseña -->
+    <div id="modal-editar-password" class="modal-overlay">
+        <div class="modal-container">
+            <div class="modal-header">
+                <h2>🔐 Editar Contraseña</h2>
+                <button class="modal-close" onclick="cerrarModalEditarPassword()">×</button>
+            </div>
+            
+            <div class="modal-body">
+                <div class="modal-info">
+                    <strong>Usuario:</strong> <span id="modal-usuario-nombre"></span>
+                    <input type="hidden" id="modal-usuario-id">
+                </div>
+                
+                <div class="form-group">
+                    <label for="nueva-password">Nueva Contraseña</label>
+                    <input 
+                        type="password" 
+                        id="nueva-password" 
+                        class="form-control"
+                        placeholder="Ingrese nueva contraseña"
+                        autocomplete="new-password"
+                    >
+                </div>
+                
+                <div class="password-strength-container">
+                    <div class="password-strength-bar-container">
+                        <div id="password-strength" class="password-strength-bar"></div>
+                    </div>
+                    <span id="password-strength-text" class="password-strength-text"></span>
+                </div>
+                
+                <div id="password-feedback" class="password-feedback"></div>
+                
+                <div class="form-group">
+                    <label for="confirmar-password">Confirmar Contraseña</label>
+                    <input 
+                        type="password" 
+                        id="confirmar-password" 
+                        class="form-control"
+                        placeholder="Confirme la contraseña"
+                        autocomplete="new-password"
+                    >
+                </div>
+                
+                <div class="modal-requisitos">
+                    <p><strong>Requisitos:</strong></p>
+                    <ul>
+                        <li>Mínimo 8 caracteres</li>
+                        <li>Al menos 1 letra mayúscula</li>
+                        <li>Al menos 1 letra minúscula</li>
+                        <li>Al menos 1 símbolo especial: @, #, $, %, &</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="modal-footer">
+                <button class="btn-cancel" onclick="cerrarModalEditarPassword()">Cancelar</button>
+                <button class="btn-save" onclick="guardarNuevaPassword()">💾 Guardar Contraseña</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/mostrarBD.js"></script>
+</body>
+</html>

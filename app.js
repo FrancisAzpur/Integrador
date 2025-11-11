@@ -5,10 +5,10 @@ require('module');
 require('fs');
 
 try {
-  require('./Integrador_Estacionamiento_LosPortales/int_vr1/int/backend/app.js');
+  require('./code/int/backend/app.js');
 } catch (e) {
   console.error('No se pudo iniciar el backend desde el lanzador raíz.');
-  console.error('Asegúrate de que la ruta relativa es correcta o ejecuta desde: int_vr1/int/backend');
+  console.error('Asegúrate de que la ruta relativa es correcta o ejecuta desde: code/int/backend');
   console.error(e && e.stack ? e.stack : e);
   process.exit(1);
 }

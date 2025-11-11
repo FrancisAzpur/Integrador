@@ -1,0 +1,65 @@
+-------------------------
+
+DEPENDENCIAS Y COMPILACIÓN
+
+-------------------------
+
+La carpeta node_modules NO debe subirse al repositorio.
+
+Especificamos la ruta completa a la carpeta de dependencias de Node.js del backend.
+
+int/backend/node_modules/
+
+Logs generados por npm, debug y caché
+
+npm-debug.log*
+.eslintcache
+.nyc_output/
+/coverage
+
+-------------------------
+
+DATOS SENSIBLES (¡CRÍTICO!)
+
+-------------------------
+
+Ignorar archivos de variables de entorno, ya que contienen credenciales y claves.
+
+.env
+
+Si usas configuraciones específicas de entorno:
+
+.env.local
+
+.env.development
+
+.env.production
+
+-------------------------
+
+Archivos específicos de OS y IDEs
+
+-------------------------
+
+macOS
+
+.DS_Store
+
+Windows
+
+Thumbs.db
+
+Directorios de configuración de Visual Studio Code
+
+.vscode/
+
+-------------------------
+
+ARTEFACTOS DE BUILD
+
+-------------------------
+
+Ignorar cualquier carpeta de build o distribución si la llegaras a usar (ej: dist, build)
+
+/dist
+/build

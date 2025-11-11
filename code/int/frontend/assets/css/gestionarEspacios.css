@@ -1,0 +1,559 @@
+/* ============================================================
+   GESTIONAR ESPACIOS - CSS COMPLETO
+   ============================================================ */
+
+:root {
+    --color-primary: #114488;
+    --color-secondary: #0D1B2A;
+    --color-accent: #FFD700;
+    --color-libre: #4CAF50;
+    --color-ocupado: #f44336;
+    --color-pasillo: #607D8B;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* ==========================================
+   HEADER
+   ========================================== */
+.custom-header {
+    background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+    color: white;
+    padding: 1.5rem 0;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.back-btn {
+    background-color: rgba(255, 255, 255, 0.15);
+    color: white !important;
+    padding: 0.5rem 1.2rem;
+    border-radius: 8px;
+    text-decoration: none !important;
+    transition: all 0.3s ease;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    cursor: pointer !important;
+    pointer-events: auto !important;
+    z-index: 9999 !important;
+    position: relative;
+}
+
+.back-btn:hover {
+    background-color: rgba(255, 255, 255, 0.3);
+    transform: translateY(-2px);
+}
+
+/* ==========================================
+   MAIN CONTAINER
+   ========================================== */
+.main-container {
+    flex: 1;
+    padding: 2rem 0;
+}
+
+.content-container {
+    background: white;
+    border-radius: 15px;
+    padding: 2rem;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+}
+
+h1 {
+    text-align: center;
+    color: var(--color-primary);
+    margin-bottom: 1rem;
+    font-size: 2rem;
+    font-weight: 700;
+}
+
+.contador {
+    text-align: center;
+    font-size: 1.3rem;
+    font-weight: 600;
+    color: var(--color-secondary);
+    margin-bottom: 2rem;
+    padding: 1rem;
+    background: linear-gradient(135deg, #e3f2fd, #bbdefb);
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+/* ==========================================
+   ESTACIONAMIENTO GRID
+   ========================================== */
+#estacionamiento {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+    margin: 2rem 0;
+}
+
+.columna {
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+}
+
+/* Espacios de estacionamiento */
+.espacio {
+    width: 120px;
+    height: 70px;
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border: 2px solid transparent;
+    box-shadow: 0 3px 6px rgba(0, 0, 0, 0.1);
+}
+
+.espacio .icono {
+    font-size: 1.8rem;
+    margin-bottom: 0.2rem;
+}
+
+.espacio .texto {
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+/* Estado: Libre/Disponible */
+.espacio.libre {
+    background: linear-gradient(135deg, #e8f5e9, #c8e6c9);
+    border-color: var(--color-libre);
+    color: #2e7d32;
+}
+
+.espacio.libre:hover {
+    background: linear-gradient(135deg, #c8e6c9, #a5d6a7);
+    transform: scale(1.05);
+    box-shadow: 0 6px 12px rgba(76, 175, 80, 0.3);
+}
+
+/* Estado: Ocupado */
+.espacio.ocupado {
+    background: linear-gradient(135deg, #ffebee, #ffcdd2);
+    border-color: var(--color-ocupado);
+    color: #c62828;
+}
+
+.espacio.ocupado:hover {
+    background: linear-gradient(135deg, #ffcdd2, #ef9a9a);
+    transform: scale(1.05);
+    box-shadow: 0 6px 12px rgba(244, 67, 54, 0.3);
+}
+
+/* Animación al hacer click */
+.espacio.animando {
+    animation: pulso 0.3s ease;
+}
+
+@keyframes pulso {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+}
+
+/* Pasillo */
+.pasillo {
+    width: 100px;
+    height: 70px;
+    background: linear-gradient(135deg, #e0e0e0, #bdbdbd);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    color: #616161;
+}
+
+/* ==========================================
+   MENÚ CONTEXTUAL (CLICK DERECHO)
+   ========================================== */
+.context-menu {
+    position: absolute;
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    z-index: 10000;
+    min-width: 200px;
+    padding: 0.5rem 0;
+    animation: fadeIn 0.2s ease;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: scale(0.95); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+.context-menu-header {
+    padding: 0.75rem 1rem;
+    font-weight: 600;
+    color: var(--color-primary);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.context-menu-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.context-menu-item {
+    padding: 0.6rem 1rem;
+    cursor: pointer;
+    transition: background 0.2s ease;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: #333;
+}
+
+.context-menu-item:hover {
+    background: #f5f5f5;
+}
+
+.context-menu-item.disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.context-menu-divider {
+    height: 1px;
+    background: #e0e0e0;
+    margin: 0.5rem 0;
+}
+
+.context-menu-item i {
+    width: 20px;
+}
+
+/* ==========================================
+   MODAL DE INFORMACIÓN
+   ========================================== */
+.info-section {
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    padding: 1rem;
+    background: #f9f9f9;
+}
+
+.info-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid #e0e0e0;
+}
+
+.info-item:last-child {
+    border-bottom: none;
+}
+
+.info-label {
+    font-weight: 600;
+    color: #666;
+}
+
+.info-value {
+    color: #333;
+    text-align: right;
+}
+
+/* ==========================================
+   BOTONES
+   ========================================== */
+.botones {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+    margin-top: 2rem;
+}
+
+.btn-custom {
+    background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+    color: white;
+    border: none;
+    padding: 0.75rem 2rem;
+    border-radius: 8px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.btn-custom:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
+    color: white;
+}
+
+/* ==========================================
+   FOOTER
+   ========================================== */
+footer {
+    background: var(--color-secondary);
+    color: white;
+    padding: 2rem 0;
+    margin-top: auto;
+}
+
+footer h5 {
+    color: var(--color-accent);
+}
+
+/* ==========================================
+   RESPONSIVE
+   ========================================== */
+@media (max-width: 768px) {
+    #estacionamiento {
+        flex-direction: column;
+        align-items: center;
+    }
+    
+    .espacio {
+        width: 100px;
+        height: 60px;
+    }
+}
+/* ==========================================
+   MODAL ANIMADO CON CARRO
+   ========================================== */
+
+/* Backdrop del modal */
+.modal-animated .modal-background {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 200px;
+    background: linear-gradient(180deg, #667eea 0%, #764ba2 100%);
+    overflow: hidden;
+    border-radius: 15px 15px 0 0;
+    z-index: 0;
+}
+
+/* Animación de carretera */
+.road-animation {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+}
+
+.road-lines {
+    position: absolute;
+    bottom: 30px;
+    width: 100%;
+    height: 4px;
+    background: repeating-linear-gradient(
+        to right,
+        #fff 0px,
+        #fff 30px,
+        transparent 30px,
+        transparent 60px
+    );
+    animation: roadMove 2s linear infinite;
+}
+
+@keyframes roadMove {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-60px); }
+}
+
+/* Contenedor del carro */
+.car-container {
+    position: absolute;
+    bottom: 40px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 200px;
+    height: 100px;
+}
+
+.animated-car {
+    width: 100%;
+    height: 100%;
+    filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.3));
+}
+
+/* Animación del carro */
+@keyframes drive {
+    0%, 100% {
+        transform: translateY(0) rotateZ(0deg);
+    }
+    25% {
+        transform: translateY(-5px) rotateZ(-1deg);
+    }
+    75% {
+        transform: translateY(-3px) rotateZ(1deg);
+    }
+}
+
+/* Header del modal */
+.modal-animated .modal-header {
+    background: transparent;
+    border: none;
+    position: relative;
+    z-index: 1;
+    color: white;
+    padding-top: 170px;
+    margin-bottom: -20px;
+}
+
+.modal-animated .modal-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.modal-animated .btn-close {
+    filter: brightness(0) invert(1);
+    opacity: 1;
+}
+
+/* Cards de información */
+.info-card {
+    background: #f8f9fa;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.info-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+}
+
+.info-card-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 0.75rem 1rem;
+    font-weight: 600;
+    font-size: 1.1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.info-card-body {
+    padding: 1rem;
+}
+
+.info-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid #e0e0e0;
+}
+
+.info-row:last-child {
+    border-bottom: none;
+}
+
+.info-label {
+    font-weight: 600;
+    color: #495057;
+    font-size: 0.95rem;
+}
+
+.info-value {
+    color: #212529;
+    font-weight: 500;
+    text-align: right;
+    font-size: 0.95rem;
+}
+
+/* Animación de pulso para el tiempo */
+.pulse-animation {
+    animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+    0%, 100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+    50% {
+        transform: scale(1.05);
+        opacity: 0.9;
+    }
+}
+
+/* Badges personalizados */
+.badge {
+    padding: 0.5rem 1rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+/* Modal body */
+.modal-animated .modal-body {
+    position: relative;
+    z-index: 1;
+    padding: 2rem 1.5rem;
+}
+
+/* Footer del modal */
+.modal-animated .modal-footer {
+    border-top: 1px solid #dee2e6;
+    padding: 1rem 1.5rem;
+}
+
+/* Ajuste del tamaño del modal */
+.modal-lg {
+    max-width: 800px;
+}
+
+/* Animación de entrada del modal */
+.modal.fade .modal-dialog {
+    transform: scale(0.9);
+    transition: transform 0.3s ease-out;
+}
+
+.modal.show .modal-dialog {
+    transform: scale(1);
+}
+
+/* Responsive para el modal */
+@media (max-width: 768px) {
+    .modal-animated .modal-header {
+        padding-top: 150px;
+    }
+    
+    .modal-animated .modal-background {
+        height: 150px;
+    }
+    
+    .car-container {
+        width: 150px;
+        height: 75px;
+    }
+    
+    .info-card-header {
+        font-size: 1rem;
+    }
+    
+    .info-row {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.25rem;
+    }
+    
+    .info-value {
+        text-align: left;
+    }
+}

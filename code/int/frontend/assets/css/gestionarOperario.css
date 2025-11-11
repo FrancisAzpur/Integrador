@@ -1,0 +1,780 @@
+/* ============================================================
+   ARCHIVO: gestionarOperario.css
+   DESCRIPCIÓN: Estilos para la gestión de operarios
+   ÚLTIMA MODIFICACIÓN: 2025-10-27
+   ============================================================ */
+
+/* ==========================================
+   VARIABLES CSS (Colores del sistema)
+   ========================================== */
+:root {
+    --color-primary: #114488;
+    --color-secondary: #0D1B2A;
+    --color-accent: #FFD700;
+    --color-light: #f8f9fa;
+    --color-dark: #343a40;
+    --color-success: #198754;
+    --color-warning: #ffc107;
+    --color-danger: #dc3545;
+}
+
+/* ==========================================
+   ESTILO GENERAL DE LA PÁGINA
+   ========================================== */
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #f5f7fa 0%, #e4e8ed 100%);
+    color: var(--color-dark);
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+/* ==========================================
+   HEADER (Barra superior)
+   ========================================== */
+.custom-header {
+    background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%);
+    color: white;
+    padding: 1.5rem 0;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+    position: relative;
+    overflow: hidden;
+}
+
+.custom-header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0,0 L100,0 L100,100 Z" fill="rgba(255,255,255,0.1)"/></svg>');
+    background-size: cover;
+    opacity: 0.4;
+    z-index: 0;
+}
+
+.custom-header .container > div {
+    position: relative;
+    z-index: 1;
+}
+
+.custom-header h2 {
+    font-weight: 700;
+    text-shadow: 0 2px 5px rgba(0, 0, 0, 0.25);
+}
+
+.back-btn {
+     background-color: rgba(255, 255, 255, 0.15);
+    color: white !important;
+    padding: 0.5rem 1.2rem;
+    border-radius: 8px;
+    text-decoration: none !important;
+    font-weight: 500;
+    font-size: 0.95rem;
+    
+    /* ✅ ESTO ES LO MÁS IMPORTANTE */
+    cursor: pointer !important;
+    pointer-events: auto !important;  /* ← Permitir eventos del mouse */
+    z-index: 9999 !important;         /* ← Colocarlo encima de todo */
+    position: relative;               /* ← Necesario para z-index */
+    display: inline-block;            /* ← Necesario para hover */
+    
+    /* Transición suave */
+    transition: all 0.3s ease;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.back-btn:hover {
+    background-color: rgba(255, 255, 255, 0.3) !important;
+    color: white !important;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
+    text-decoration: none !important;
+    border-color: rgba(255, 255, 255, 0.5);
+}
+.back-btn:active {
+    transform: translateY(0);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+/* Asegurar que el header no bloquee el botón */
+.custom-header {
+    position: relative;
+    z-index: 1000;
+}
+
+.custom-header .container {
+    position: relative;
+    z-index: 1001;
+}
+/* ==========================================
+   BOTONES GENERALES
+   ========================================== */
+.btn-success {
+    background-color: var(--color-success);
+    border: none;
+    transition: background-color 0.3s ease, transform 0.2s;
+    font-weight: 500;
+}
+
+.btn-success:hover {
+    background-color: #157347;
+    transform: translateY(-2px);
+}
+
+.btn-warning {
+    background-color: var(--color-warning);
+    border: none;
+    transition: background-color 0.3s ease, transform 0.2s;
+    font-weight: 500;
+    color: var(--color-dark);
+}
+
+.btn-warning:hover {
+    background-color: #e0a800;
+    transform: translateY(-2px);
+    color: var(--color-dark);
+}
+
+.btn-danger {
+    background-color: var(--color-danger);
+    border: none;
+    transition: background-color 0.3s ease, transform 0.2s;
+    font-weight: 500;
+}
+
+.btn-danger:hover {
+    background-color: #bb2d3b;
+    transform: translateY(-2px);
+}
+
+.btn-secondary {
+    background-color: var(--color-dark);
+    border: none;
+    transition: all 0.3s ease;
+}
+
+.btn-secondary:hover {
+    background-color: #495057;
+}
+
+/* ==========================================
+   FORMULARIOS Y TARJETAS
+   ========================================== */
+.card {
+    border-radius: 12px;
+    border: none;
+    background: linear-gradient(145deg, #ffffff 0%, #f8fafc 100%);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+    transition: transform 0.3s ease;
+}
+
+.card:hover {
+    transform: translateY(-3px);
+}
+
+.card h3 {
+    font-weight: 600;
+    color: var(--color-primary);
+}
+
+.form-label {
+    font-weight: 600;
+    color: var(--color-secondary);
+}
+
+input, select {
+    border-radius: 6px;
+    border: 1px solid #ced4da;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+input:focus, select:focus {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 0.25rem rgba(17, 68, 136, 0.25);
+}
+
+.form-control.is-invalid {
+    border-color: var(--color-danger);
+    box-shadow: 0 0 0 0.25rem rgba(220, 53, 69, 0.25);
+}
+
+.invalid-feedback {
+    display: none;
+    width: 100%;
+    margin-top: 0.25rem;
+    font-size: 0.875em;
+    color: var(--color-danger);
+}
+
+.was-validated .form-control:invalid ~ .invalid-feedback {
+    display: block;
+}
+
+/* ==========================================
+   TABLA DE OPERARIOS
+   ========================================== */
+.table {
+    border-radius: 10px;
+    overflow: hidden;
+    background-color: white;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+}
+
+.table th {
+    background-color: var(--color-primary);
+    color: white;
+    font-weight: 500;
+    text-transform: uppercase;
+    border: none;
+    padding: 1rem;
+}
+
+.table td {
+    padding: 0.75rem;
+    vertical-align: middle;
+    border-color: #e9ecef;
+}
+
+.table-hover tbody tr:hover {
+    background-color: rgba(17, 68, 136, 0.08);
+}
+
+.badge {
+    font-size: 0.75rem;
+    padding: 0.35em 0.65em;
+}
+
+.badge-admin {
+    background-color: var(--color-primary);
+}
+
+.badge-operario {
+    background-color: var(--color-success);
+}
+
+/* ==========================================
+   FOOTER
+   ========================================== */
+footer {
+    background: linear-gradient(135deg, var(--color-secondary) 0%, #1a2d3f 100%);
+    color: white;
+    padding: 1.5rem 0;
+    text-align: center;
+    margin-top: auto;
+    position: relative;
+    box-shadow: 0 -4px 10px rgba(0, 0, 0, 0.1);
+}
+
+footer::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent 0%, var(--color-accent) 50%, transparent 100%);
+}
+
+footer p {
+    margin: 0;
+    font-size: 1rem;
+}
+
+footer small {
+    color: #d1d1d1;
+}
+
+/* ==========================================
+   RESPONSIVE DESIGN
+   ========================================== */
+@media (max-width: 768px) {
+    .custom-header h2 {
+        font-size: 1.5rem;
+    }
+
+    .card {
+        padding: 1rem;
+    }
+
+    .table-responsive {
+        font-size: 0.9rem;
+    }
+
+    .btn {
+        padding: 0.5rem 1rem;
+        font-size: 0.9rem;
+    }
+
+    .back-btn {
+        font-size: 0.9rem;
+        padding: 0.4rem 0.8rem;
+    }
+}
+
+/* ==========================================
+   ANIMACIONES
+   ========================================== */
+.fade-in {
+    animation: fadeIn 0.5s ease-in;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.pulse {
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(17, 68, 136, 0.4); }
+    70% { box-shadow: 0 0 0 10px rgba(17, 68, 136, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(17, 68, 136, 0); }
+}
+
+/* ==========================================
+   VALIDACIÓN DE CONTRASEÑAS
+   ========================================== */
+.password-input-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.password-input-wrapper .form-control {
+    padding-right: 45px;
+}
+
+.btn-toggle-password {
+    position: absolute;
+    right: 10px;
+    background: transparent;
+    border: none;
+    font-size: 1.2rem;
+    cursor: pointer;
+    padding: 5px 10px;
+    transition: transform 0.2s;
+}
+
+.btn-toggle-password:hover {
+    transform: scale(1.2);
+}
+
+.password-strength-container {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.password-strength-bar-wrapper {
+    flex: 1;
+    height: 8px;
+    background-color: #e0e0e0;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.password-strength-bar {
+    height: 100%;
+    width: 0%;
+    transition: all 0.4s ease;
+    border-radius: 10px;
+}
+
+.password-strength-bar.weak {
+    background-color: #dc3545;
+}
+
+.password-strength-bar.medium {
+    background-color: #ffc107;
+}
+
+.password-strength-bar.strong {
+    background-color: #198754;
+}
+
+.password-strength-text {
+    font-weight: 600;
+    min-width: 60px;
+    text-align: right;
+    font-size: 0.9rem;
+}
+
+.password-feedback {
+    margin-top: 10px;
+    padding: 10px;
+    background-color: #f8f9fa;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    line-height: 1.6;
+    border-left: 3px solid #17a2b8;
+}
+
+.password-requirements {
+    background-color: #fff3cd;
+    border-left: 4px solid #ffc107;
+    padding: 15px;
+    border-radius: 8px;
+    margin-top: 15px;
+}
+
+.password-requirements h4 {
+    margin: 0 0 10px 0;
+    color: #856404;
+    font-size: 0.95rem;
+}
+
+.password-requirements ul {
+    margin: 0;
+    padding-left: 20px;
+    color: #856404;
+}
+
+.password-requirements li {
+    margin-bottom: 5px;
+    font-size: 0.85rem;
+}
+
+/* ==========================================
+   BOTONES DEL FORMULARIO
+   ========================================== */
+.form-actions {
+    display: flex;
+    gap: 15px;
+    justify-content: flex-end;
+    margin-top: 25px;
+}
+
+.btn {
+    padding: 12px 24px;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+    font-size: 1rem;
+}
+
+.btn-primary {
+    background-color: #114488;
+    color: white;
+}
+
+.btn-primary:hover {
+    background-color: #0D1B2A;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+.btn-refresh {
+    background-color: #17a2b8;
+    color: white;
+    padding: 8px 16px;
+    border-radius: 6px;
+    border: none;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.btn-refresh:hover {
+    background-color: #138496;
+    transform: translateY(-2px);
+}
+
+/* ==========================================
+   ✅ NUEVO: BOTONES DE ACCIÓN MEJORADOS
+   Explicación: Estos son los botones dentro
+   de la tabla (Editar, Activar, Desactivar)
+   ========================================== */
+
+/* Estilo base para todos los botones de acción */
+.btn-accion {
+    display: inline-flex;      /* Alinea el ícono y texto horizontalmente */
+    align-items: center;        /* Centra verticalmente */
+    gap: 6px;                   /* Espacio entre ícono y texto */
+    padding: 8px 14px;          /* Espaciado interno */
+    border: none;               /* Sin borde */
+    border-radius: 6px;         /* Bordes redondeados */
+    font-size: 0.9rem;          /* Tamaño de letra */
+    font-weight: 600;           /* Texto en negrita */
+    cursor: pointer;            /* Cambia el cursor al pasar el mouse */
+    transition: all 0.3s;       /* Animación suave al hacer hover */
+    margin: 0 4px;              /* Separación entre botones */
+}
+
+/* ícono SVG dentro del botón no cambia de tamaño */
+.btn-accion svg {
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+}
+
+/* Botón EDITAR (azul) */
+.btn-editar {
+    background-color: #17a2b8;  /* Color azul claro */
+    color: white;
+}
+
+.btn-editar:hover {
+    background-color: #138496;  /* Azul más oscuro al pasar el mouse */
+    transform: translateY(-2px); /* Se eleva 2px */
+    box-shadow: 0 4px 8px rgba(23, 162, 184, 0.3); /* Sombra */
+}
+
+/* Botón DESACTIVAR (rojo) */
+.btn-desactivar {
+    background-color: #dc3545;  /* Color rojo */
+    color: white;
+}
+
+.btn-desactivar:hover {
+    background-color: #c82333;  /* Rojo más oscuro */
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(220, 53, 69, 0.3);
+}
+
+/* Botón ACTIVAR (verde) */
+.btn-activar {
+    background-color: #198754;  /* Color verde */
+    color: white;
+}
+
+.btn-activar:hover {
+    background-color: #157347;  /* Verde más oscuro */
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(25, 135, 84, 0.3);
+}
+
+/* Botón DESHABILITADO (gris, no se puede hacer clic) */
+.btn-disabled {
+    background-color: #6c757d;  /* Gris */
+    color: #adb5bd;             /* Texto gris claro */
+    cursor: not-allowed;         /* Cursor de "prohibido" */
+    opacity: 0.5;                /* Semi-transparente */
+}
+
+/* ==========================================
+   ÍCONOS PERSONALIZADOS
+   ========================================== */
+.icon-check::before {
+    content: "✓";
+    font-weight: bold;
+}
+
+.icon-x::before {
+    content: "✗";
+    font-weight: bold;
+}
+
+/* ==========================================
+   NOTIFICACIONES (Toast)
+   ========================================== */
+.notificacion {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    padding: 15px 25px;
+    border-radius: 8px;
+    font-weight: 600;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    z-index: 10000;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transform: translateX(400px);
+    transition: transform 0.3s ease;
+}
+
+.notificacion.show {
+    transform: translateX(0);
+}
+
+.notificacion.success {
+    background-color: #198754;
+    color: white;
+}
+
+.notificacion.error {
+    background-color: #dc3545;
+    color: white;
+}
+
+.notificacion.warning {
+    background-color: #ffc107;
+    color: #000;
+}
+
+.notificacion.info {
+    background-color: #17a2b8;
+    color: white;
+}
+
+.notificacion-icono {
+    font-size: 1.5rem;
+}
+
+/* ==========================================
+   MODAL DE CONFIRMACIÓN
+   ========================================== */
+.confirmacion-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.7);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.confirmacion-overlay.show {
+    opacity: 1;
+}
+
+.confirmacion-modal {
+    background-color: white;
+    border-radius: 15px;
+    width: 90%;
+    max-width: 400px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    animation: modalSlideIn 0.3s ease;
+}
+
+@keyframes modalSlideIn {
+    from {
+        transform: translateY(-50px);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+.confirmacion-header {
+    background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+    color: white;
+    padding: 20px;
+    border-radius: 15px 15px 0 0;
+}
+
+.confirmacion-header h3 {
+    margin: 0;
+    font-size: 1.3rem;
+}
+
+.confirmacion-body {
+    padding: 25px;
+    text-align: center;
+}
+
+.confirmacion-body p {
+    margin: 0;
+    font-size: 1.1rem;
+    color: #343a40;
+}
+
+.confirmacion-footer {
+    padding: 15px 25px;
+    background-color: #f8f9fa;
+    border-radius: 0 0 15px 15px;
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+.btn-cancelar, .btn-confirmar {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.btn-cancelar {
+    background-color: #6c757d;
+    color: white;
+}
+
+.btn-cancelar:hover {
+    background-color: #5a6268;
+}
+
+.btn-confirmar {
+    background-color: #dc3545;
+    color: white;
+}
+
+.btn-confirmar:hover {
+    background-color: #c82333;
+    transform: translateY(-2px);
+}
+
+/* ==========================================
+   BADGES DE ESTADO (Activo/Inactivo)
+   ========================================== */
+.badge-activo {
+    background-color: #198754;
+    color: white;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-weight: 600;
+    font-size: 0.85rem;
+    display: inline-block;
+    box-shadow: 0 2px 4px rgba(25, 135, 84, 0.3);
+}
+
+.badge-inactivo {
+    background-color: #dc3545;
+    color: white;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-weight: 600;
+    font-size: 0.85rem;
+    display: inline-block;
+    box-shadow: 0 2px 4px rgba(220, 53, 69, 0.3);
+}
+
+/* Fila de usuario inactivo (se ve más tenue) */
+.fila-inactiva {
+    background-color: #f8f9fa !important;
+    opacity: 0.7;
+}
+
+.fila-inactiva td {
+    color: #6c757d;
+}
+
+/* ==========================================
+   RESPONSIVE DESIGN - BOTONES
+   ========================================== */
+@media (max-width: 768px) {
+    .form-actions {
+        flex-direction: column;
+    }
+    
+    .btn {
+        width: 100%;
+    }
+    
+    .notificacion {
+        right: 10px;
+        left: 10px;
+        width: auto;
+    }
+    
+    /* En pantallas pequeñas, los botones se apilan */
+    .btn-accion {
+        display: block;
+        width: 100%;
+        margin-bottom: 5px;
+    }
+}

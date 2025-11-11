@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Configurar Tarifas - Los Portales</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../assets/css/facturaCliente.css">
+    <link rel="stylesheet" href="../assets/css/common-buttons.css">
+</head>
+
+<body>
+    <!-- Header -->
+    <header class="custom-header">
+        <div class="container">
+            <div class="d-flex justify-content-between align-items-center">
+                <div class="d-flex align-items-center">
+                    <i class="fas fa-car fa-2x me-3"></i>
+                    <h2 class="mb-0">Sistema de Estacionamiento</h2>
+                </div>
+                <a href="operario.html" class="back-btn">
+                    <i class="fas fa-arrow-left me-2"></i>Volver al Panel
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main class="main-container">
+        <!-- Tarjetas de Tarifas Actuales -->
+        <div class="dashboard-grid fade-in">
+            <!-- Tarifa Automóvil -->
+            <div class="tarifa-card slide-in-left">
+                <div class="tarifa-icon icon-automovil">
+                    <i class="fas fa-car"></i>
+                </div>
+                <h3 class="tarifa-tipo">Automóvil</h3>
+                <div class="tarifa-precio">S/ <span id="precio-auto">5.00</span></div>
+                <p class="tarifa-descripcion">Tarifa actual para vehículos livianos de 4 ruedas</p>
+                <p class="text-muted small mb-3">
+                    <i class="fas fa-calendar-alt me-1"></i>
+                    Vigente desde: <span id="fecha-auto">Nov 2025</span>
+                </p>
+                <button class="btn btn-configurar" data-bs-toggle="modal" data-bs-target="#modalTarifa" data-tipo="1">
+                    <i class="fas fa-cog me-2"></i>Configurar Tarifa
+                </button>
+            </div>
+            
+            <!-- Tarifa Camioneta -->
+            <div class="tarifa-card slide-in-right">
+                <div class="tarifa-icon icon-camioneta">
+                    <i class="fas fa-truck"></i>
+                </div>
+                <h3 class="tarifa-tipo">Camioneta</h3>
+                <div class="tarifa-precio">S/ <span id="precio-camioneta">7.00</span></div>
+                <p class="tarifa-descripcion">Tarifa actual para vehículos utilitarios de mayor tamaño</p>
+                <p class="text-muted small mb-3">
+                    <i class="fas fa-calendar-alt me-1"></i>
+                    Vigente desde: <span id="fecha-camioneta">Nov 2025</span>
+                </p>
+                <button class="btn btn-configurar" data-bs-toggle="modal" data-bs-target="#modalTarifa" data-tipo="2">
+                    <i class="fas fa-cog me-2"></i>Configurar Tarifa
+                </button>
+            </div>
+        </div>
+
+        <!-- Información Adicional -->
+        <div class="row fade-in">
+            <div class="col-12">
+                <div class="alert alert-info border-0 rounded-3 shadow-sm">
+                    <div class="d-flex align-items-center">
+                        <i class="fas fa-info-circle fa-2x me-3 text-info"></i>
+                        <div>
+                            <h5 class="alert-heading mb-1">Gestión de Tarifas</h5>
+                            <p class="mb-0">Puede configurar las tarifas para cada tipo de vehículo. Las nuevas tarifas aplicarán a partir de la fecha de inicio seleccionada.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal para Configurar Tarifa -->
+    <div class="modal fade" id="modalTarifa" tabindex="-1" aria-labelledby="modalTarifaLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalTarifaLabel">
+                        <i class="fas fa-cog me-2"></i>Configurar Tarifa
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="formTarifa">
+                        <input type="hidden" id="tarifaId">
+                        <input type="hidden" id="tipoVehiculoId">
+                        
+                        <div class="form-group-enhanced">
+                            <label for="modalTipoVehiculo" class="form-label-enhanced">
+                                <i class="fas fa-car-side"></i>Tipo de Vehículo
+                            </label>
+                            <input type="text" id="modalTipoVehiculo" class="form-control form-control-enhanced" readonly>
+                        </div>
+                        
+                        <div class="form-group-enhanced">
+                            <label for="modalTarifaPorHora" class="form-label-enhanced">
+                                <i class="fas fa-money-bill-wave"></i>Nueva Tarifa por Hora
+                            </label>
+                            <div class="currency-input">
+                                <input type="number" id="modalTarifaPorHora" class="form-control form-control-enhanced" 
+                                    placeholder="0.00" step="0.01" min="0" required>
+                            </div>
+                            <div class="form-text">Ingrese el nuevo monto por hora de estacionamiento</div>
+                        </div>
+                        
+                        <div class="form-group-enhanced">
+                            <label for="modalFechaInicio" class="form-label-enhanced">
+                                <i class="fas fa-calendar-alt"></i>Fecha de Inicio
+                            </label>
+                            <input type="date" id="modalFechaInicio" class="form-control form-control-enhanced" required>
+                            <div class="form-text">La nueva tarifa aplicará a partir de esta fecha</div>
+                        </div>
+                        
+                        <div class="form-group-enhanced">
+                            <label for="modalDescripcion" class="form-label-enhanced">
+                                <i class="fas fa-file-alt"></i>Descripción
+                            </label>
+                            <textarea id="modalDescripcion" class="form-control form-control-enhanced" rows="3" 
+                                placeholder="Descripción de la tarifa..."></textarea>
+                        </div>
+                        
+                        <div class="d-grid gap-2 mt-4">
+                            <button type="submit" class="btn btn-guardar">
+                                <i class="fas fa-save me-2"></i>Guardar Cambios
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="text-center py-3 bg-dark text-light">
+        &copy; 2025 Los Portales. Todos los derechos reservados.
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../js/facturaCliente.js"></script>
+</body>
+</html>

@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel de Operario - Los Portales</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../assets/css/operario.css">
+</head>
+<body>
+    <header class="custom-header">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <div class="d-flex align-items-center">
+                        <img src="../assets/img/losportales.jpeg" alt="Los Portales" class="logo-img me-3">
+                        <h1 class="h3 mb-0">Panel de Operario - Los Portales <span class="admin-badge">OPERARIO</span></h1>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="main-container">
+        <section id="admin-options-section" class="w-100">
+            <div class="container">
+                <div class="row justify-content-center">
+                    <div class="col-12">
+                        <div class="options-card">
+                            <h2 class="section-title">Panel de Operario</h2>
+                            <div class="alert alert-success alert-custom text-center mb-4">
+                                <i class="fas fa-check-circle me-2"></i>Bienvenido, <span id="welcome-admin" class="fw-bold">Operario</span>. Sesión iniciada correctamente.
+                            </div>
+
+                            <div class="row g-4">
+                                <div class="col-lg-4 col-md-6">
+                                    <a href="RegistrarEntradaVehiculo.html" class="admin-option-card">
+                                        <div class="option-icon">
+                                            <i class="fas fa-car-side"></i>
+                                        </div>
+                                        <h4 class="option-title">Entrada de Vehículo</h4>
+                                        <p class="option-description">Registrar entrada de vehículos al parqueadero</p>
+                                    </a>
+                                </div>
+
+                                <!-- ✅ CORREGIDO: registrarSalidaVehiculo.html (minúscula) -->
+                                <div class="col-lg-4 col-md-6">
+                                    <a href="registrarSalidaVehiculo.html" class="admin-option-card">
+                                        <div class="option-icon">
+                                            <i class="fas fa-sign-out-alt"></i>
+                                        </div>
+                                        <h4 class="option-title">Salida de Vehículo</h4>
+                                        <p class="option-description">Registrar salida de vehículos del parqueadero</p>
+                                    </a>
+                                </div>
+
+                                <div class="col-lg-4 col-md-6">
+                                    <a href="facturaCliente.html" class="admin-option-card">
+                                        <div class="option-icon">
+                                            <i class="fas fa-receipt"></i>
+                                        </div>
+                                        <h4 class="option-title">Factura Cliente</h4>
+                                        <p class="option-description">Generar y entregar factura al cliente</p>
+                                    </a>
+                                </div>
+
+                                <div class="col-lg-4 col-md-6">
+                                    <a href="reporteOperario.html" class="admin-option-card">
+                                        <div class="option-icon">
+                                            <i class="fas fa-chart-bar"></i>
+                                        </div>
+                                        <h4 class="option-title">Reportes</h4>
+                                        <p class="option-description">Consultar reportes de operaciones</p>
+                                    </a>
+                                </div>
+
+                                <div class="col-lg-4 col-md-6">
+                                    <a href="historialOperario.html" class="admin-option-card">
+                                        <div class="option-icon">
+                                            <i class="fas fa-history"></i>
+                                        </div>
+                                        <h4 class="option-title">Historial Operario</h4>
+                                        <p class="option-description">Ver historial de operaciones realizadas</p>
+                                    </a>
+                                </div>
+
+                                <!-- ✅ ESTE ES EL BOTÓN DE LOGOUT (Ya configurado) -->
+                                <div class="col-lg-4 col-md-6">
+                                    <a href="#" id="logout-btn" class="admin-option-card logout-card">
+                                        <div class="option-icon">
+                                            <i class="fas fa-power-off"></i>
+                                        </div>
+                                        <h4 class="option-title">Cerrar Sesión</h4>
+                                        <p class="option-description">Salir del panel de operario</p>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="text-center">
+        <div class="container">
+            <p class="mb-0">&copy; 2025 Los Portales. Todos los derechos reservados.</p>
+        </div>
+    </footer>
+
+    <!-- ✅ SCRIPTS - El orden es importante -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../js/operario.js"></script>
+</body>
+</html>

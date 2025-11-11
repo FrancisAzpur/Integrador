@@ -1,0 +1,379 @@
+
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registrar Salida de Vehículo - Los Portales</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../assets/css/RegistrarSalidaVehiculo.css">
+    <link rel="stylesheet" href="../assets/css/common-buttons.css">
+</head>
+
+<body>
+    <!-- Encabezado -->
+    <header class="custom-header">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <div class="d-flex align-items-center">
+                        <img src="../assets/img/losportales.jpeg" alt="Los Portales" class="logo-img me-3">
+                        <h1 class="h3 mb-0">Salida de Vehículo - Los Portales <span class="admin-badge">OPERARIO</span></h1>
+                    </div>
+                </div>
+                <div class="col-md-4 text-md-end">
+                    <a href="operario.html" class="back-btn">
+                        <i class="fas fa-arrow-left me-2"></i>Volver al Panel
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Contenido Principal -->
+    <main class="main-container">
+        <div class="container">
+            <div class="options-card">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h2 class="section-title mb-0"><i class="fas fa-sign-out-alt me-2"></i>Registrar Salida de Vehículo</h2>
+                    <div class="status-indicator">
+                        <span class="badge bg-success"><i class="fas fa-circle me-1"></i>Sistema Activo</span>
+                    </div>
+                </div>
+
+                <!-- Alerta Informativa -->
+                <div class="alert alert-warning alert-custom mb-4">
+                    <i class="fas fa-exclamation-circle me-2"></i>
+                    Busque el vehículo por placa para registrar su salida y generar el cobro correspondiente.
+                </div>
+
+                <!-- Panel de Información Rápida -->
+                <div class="row mb-4">
+                    <div class="col-md-3">
+                        <div class="info-card">
+                            <div class="info-icon bg-primary">
+                                <i class="fas fa-parking"></i>
+                            </div>
+                            <div class="info-content">
+                                <h5>Espacios Ocupados</h5>
+                                <span id="espacios-ocupados" class="info-number">0</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="info-card">
+                            <div class="info-icon bg-warning">
+                                <i class="fas fa-car"></i>
+                            </div>
+                            <div class="info-content">
+                                <h5>Por Salir</h5>
+                                <span id="vehiculos-activos" class="info-number">0</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="info-card">
+                            <div class="info-icon bg-success">
+                                <i class="fas fa-money-bill-wave"></i>
+                            </div>
+                            <div class="info-content">
+                                <h5>Ingreso Hoy</h5>
+                                <span id="ingreso-hoy" class="info-number">S/ 0.00</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="info-card">
+                            <div class="info-icon bg-info">
+                                <i class="fas fa-clock"></i>
+                            </div>
+                            <div class="info-content">
+                                <h5>Hora Actual</h5>
+                                <span id="hora-actual" class="info-time">--:--:--</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Búsqueda de Vehículo -->
+                <div class="form-section mb-4">
+                    <h4 class="section-subtitle"><i class="fas fa-search me-2"></i>Buscar Vehículo</h4>
+                    <div class="row">
+                        <div class="col-md-8">
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fas fa-id-card-alt"></i></span>
+                                <input type="text" class="form-control text-uppercase" id="placa-busqueda" 
+                                       placeholder="Ingrese la placa (ABC123)" maxlength="6"
+                                       pattern="[A-Z]{3}[0-9]{3}">
+                                <button class="btn btn-primary" type="button" id="btn-buscar">
+                                    <i class="fas fa-search me-2"></i>Buscar
+                                </button>
+                            </div>
+                            <div class="form-text">Ingrese la placa del vehículo (3 letras + 3 números)</div>
+                        </div>
+                        <div class="col-md-4">
+                            <button class="btn btn-outline-secondary w-100" id="btn-escanner">
+                                <i class="fas fa-camera me-2"></i>Escanear Placa
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Información del Vehículo Encontrado -->
+                <div id="info-vehiculo" class="form-section" style="display: none;">
+                    <h4 class="section-subtitle"><i class="fas fa-car me-2"></i>Información del Vehículo</h4>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="vehicle-info-card">
+                                <div class="info-row">
+                                    <span class="info-label">Placa:</span>
+                                    <span class="info-value" id="info-placa">-</span>
+                                </div>
+                                <div class="info-row">
+                                    <span class="info-label">Tipo:</span>
+                                    <span class="info-value" id="info-tipo">-</span>
+                                </div>
+                                <div class="info-row">
+                                    <span class="info-label">Cliente:</span>
+                                    <span class="info-value" id="info-cliente">-</span>
+                                </div>
+                                <div class="info-row">
+                                    <span class="info-label">DNI:</span>
+                                    <span class="info-value" id="info-dni">-</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="vehicle-info-card">
+                                <div class="info-row">
+                                    <span class="info-label">Espacio:</span>
+                                    <span class="info-value" id="info-espacio">-</span>
+                                </div>
+                                <div class="info-row">
+                                    <span class="info-label">Hora Entrada:</span>
+                                    <span class="info-value" id="info-entrada">-</span>
+                                </div>
+                                <div class="info-row">
+                                    <span class="info-label">Tiempo Estacionado:</span>
+                                    <span class="info-value" id="info-tiempo">-</span>
+                                </div>
+                                <div class="info-row">
+                                    <span class="info-label">Tarifa:</span>
+                                    <span class="info-value" id="info-tarifa">-</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Cálculo de Cobro -->
+                <div id="calculo-cobro" class="form-section" style="display: none;">
+                    <h4 class="section-subtitle"><i class="fas fa-calculator me-2"></i>Cálculo de Cobro</h4>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="calculation-card">
+                                <div class="calculation-row">
+                                    <span class="calc-label">Tiempo Total:</span>
+                                    <span class="calc-value" id="calc-tiempo">-</span>
+                                </div>
+                                <div class="calculation-row">
+                                    <span class="calc-label">Tarifa por Hora:</span>
+                                    <span class="calc-value" id="calc-tarifa">-</span>
+                                </div>
+                                <div class="calculation-row">
+                                    <span class="calc-label">Horas a Cobrar:</span>
+                                    <span class="calc-value" id="calc-horas">-</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="total-card">
+                                <div class="total-row">
+                                    <span class="total-label">Subtotal:</span>
+                                    <span class="total-value" id="subtotal">S/ 0.00</span>
+                                </div>
+                                <div class="total-row">
+                                    <span class="total-label">IGV (18%):</span>
+                                    <span class="total-value" id="igv">S/ 0.00</span>
+                                </div>
+                                <div class="total-row grand-total">
+                                    <span class="total-label">Total a Pagar:</span>
+                                    <span class="total-value" id="total-pagar">S/ 0.00</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Método de Pago -->
+                    <div class="row mt-4">
+                        <div class="col-md-6">
+                            <label for="metodo-pago" class="form-label">Método de Pago <span class="text-danger">*</span></label>
+                            <select class="form-select" id="metodo-pago" name="metodo-pago" required>
+                                <option value="">Seleccione método...</option>
+                                <option value="efectivo">Efectivo</option>
+                                <option value="tarjeta">Tarjeta</option>
+                                <option value="yape">Yape</option>
+                                <option value="plin">Plin</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="observaciones" class="form-label">Observaciones</label>
+                            <textarea class="form-control" id="observaciones" name="observaciones" 
+                                      placeholder="Observaciones adicionales..." rows="2"></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Botones de Acción -->
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
+                        <button type="button" class="btn btn-secondary me-md-2" id="btn-cancelar">
+                            <i class="fas fa-times me-2"></i>Cancelar
+                        </button>
+                        <button type="button" class="btn btn-success" id="btn-confirmar-salida">
+                            <i class="fas fa-check-circle me-2"></i>Confirmar Salida y Cobrar
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Comprobante de Pago -->
+                <div id="comprobante-pago" class="form-section" style="display: none;">
+                    <h4 class="section-subtitle"><i class="fas fa-receipt me-2"></i>Comprobante de Pago</h4>
+                    <div class="receipt-card">
+                        <div class="receipt-header">
+                            <h5>Los Portales - Estacionamiento</h5>
+                            <small>Comprobante de Salida</small>
+                        </div>
+                        <div class="receipt-body">
+                            <div class="receipt-row">
+                                <span>Placa:</span>
+                                <strong id="receipt-placa">-</strong>
+                            </div>
+                            <div class="receipt-row">
+                                <span>Cliente:</span>
+                                <span id="receipt-cliente">-</span>
+                            </div>
+                            <div class="receipt-row">
+                                <span>Entrada:</span>
+                                <span id="receipt-entrada">-</span>
+                            </div>
+                            <div class="receipt-row">
+                                <span>Salida:</span>
+                                <span id="receipt-salida">-</span>
+                            </div>
+                            <div class="receipt-row">
+                                <span>Tiempo:</span>
+                                <span id="receipt-tiempo">-</span>
+                            </div>
+                            <div class="receipt-row">
+                                <span>Método Pago:</span>
+                                <span id="receipt-metodo">-</span>
+                            </div>
+                            <div class="receipt-divider"></div>
+                            <div class="receipt-total">
+                                <span>TOTAL:</span>
+                                <strong id="receipt-total">S/ 0.00</strong>
+                            </div>
+                        </div>
+                        <div class="receipt-footer">
+                            <small>¡Gracias por su preferencia!</small>
+                        </div>
+                    </div>
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
+                        <button type="button" class="btn btn-outline-primary me-md-2" id="btn-imprimir">
+                            <i class="fas fa-print me-2"></i>Imprimir
+                        </button>
+                        <button type="button" class="btn btn-primary" id="btn-nueva-salida">
+                            <i class="fas fa-plus me-2"></i>Nueva Salida
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Lista de Vehículos Estacionados -->
+                <div class="mt-5">
+                    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-3 gap-2">
+                        <h4 class="section-subtitle mb-0"><i class="fas fa-list me-2"></i>Vehículos Estacionados</h4>
+                        <div class="d-flex flex-wrap align-items-center gap-2">
+                            <div class="input-group input-group-sm" style="width: auto; min-width: 260px;">
+                                <span class="input-group-text">Desde</span>
+                                <input type="date" id="filtro-inicio" class="form-control" data-autonow="true" data-limit="no-past">
+                            </div>
+                            <div class="input-group input-group-sm" style="width: auto; min-width: 260px;">
+                                <span class="input-group-text">Hasta</span>
+                                <input type="date" id="filtro-fin" class="form-control" data-autonow="true" data-limit="no-past">
+                            </div>
+                            <button class="btn btn-sm btn-outline-secondary" id="btn-hoy">
+                                <i class="fas fa-calendar-day me-1"></i>Hoy
+                            </button>
+                            <button class="btn btn-sm btn-primary" id="btn-filtrar">
+                                <i class="fas fa-filter me-1"></i>Aplicar
+                            </button>
+                            <button class="btn btn-sm btn-outline-primary" id="refresh-table">
+                                <i class="fas fa-sync-alt me-1"></i>Actualizar
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="table-responsive">
+                        <table class="table table-hover table-striped" id="tabla-vehiculos">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>Placa</th>
+                                    <th>Cliente</th>
+                                    <th>Tipo</th>
+                                    <th>Espacio</th>
+                                    <th>Entrada</th>
+                                    <th>Tiempo</th>
+                                    <th>Monto</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbody-vehiculos">
+                                <tr>
+                                    <td colspan="8" class="text-center text-muted py-4">
+                                        <i class="fas fa-car fa-2x mb-2 d-block"></i>
+                                        No hay vehículos estacionados
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Pie de Página -->
+    <footer class="text-center">
+        <div class="container">
+            <p class="mb-0">&copy; 2025 Los Portales. Todos los derechos reservados.</p>
+        </div>
+    </footer>
+
+    <!-- Modal Comprobante Flotante -->
+    <div id="modal-comprobante" class="modal-overlay" style="display:none;">
+        <div class="modal-content">
+            <button type="button" class="btn-close-modal" id="cerrar-modal" aria-label="Cerrar">&times;</button>
+            <div class="factura-wrapper">
+                <pre id="factura-texto" class="factura-texto"></pre>
+                <div class="mt-3 d-flex justify-content-end gap-2">
+                    <button class="btn btn-outline-secondary btn-sm" id="btn-cerrar-factura">Cerrar</button>
+                    <button class="btn btn-success btn-sm" id="btn-descargar-txt"><i class="fas fa-file-alt me-1"></i>Descargar TXT</button>
+                    <button class="btn btn-info btn-sm text-white" id="btn-descargar-pdf"><i class="fas fa-file-pdf me-1"></i>Descargar PDF</button>
+                    <button class="btn btn-primary btn-sm" id="btn-imprimir-factura"><i class="fas fa-print me-1"></i>Imprimir</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Bibliotecas para exportar a PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script type="module" src="../js/registroSalida.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,47 @@
+/* Common button styles for the app (back buttons, primary micro-interactions)
+   This file provides a consistent style for .back-btn across pages.
+*/
+:root{
+    --color-primary: #114488;
+    --color-primary-2: #1a5bb3;
+    --btn-radius: 10px;
+}
+
+.back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-2) 100%);
+    color: #ffffff;
+    padding: 8px 14px;
+    border-radius: var(--btn-radius);
+    text-decoration: none;
+    font-weight: 700;
+    border: none;
+    box-shadow: 0 6px 18px rgba(17,68,136,0.22);
+    transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+}
+
+.back-btn i { font-size: 0.95rem; }
+
+.back-btn:hover{
+    transform: translateY(-3px) scale(1.02);
+    box-shadow: 0 14px 30px rgba(17,68,136,0.30);
+    filter: brightness(0.94);
+}
+
+.back-btn:active{
+    transform: translateY(0) scale(0.995);
+    box-shadow: 0 6px 14px rgba(17,68,136,0.18);
+}
+
+/* Alternate small variant */
+.back-btn.small{
+    padding: 6px 10px;
+    font-size: 0.9rem;
+}
+
+/* Make sure links styled as outline still show icon & color */
+a.back-btn.btn-outline-primary{
+    color: #fff;
+}
