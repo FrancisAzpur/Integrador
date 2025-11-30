@@ -13,8 +13,8 @@ document.addEventListener('DOMContentLoaded', () => {
 // VERIFICAR AUTENTICACIÓN
 // ==========================================
 function verificarAutenticacion() {
-    const token = localStorage.getItem('token');
-    const usuarioData = localStorage.getItem('usuarioData');
+    const token = sessionStorage.getItem('token');
+    const usuarioData = sessionStorage.getItem('usuarioData');
 
     if (!token || !usuarioData) {
         console.log('❌ No hay sesión activa, redirigiendo al login...');
@@ -29,12 +29,12 @@ function verificarAutenticacion() {
         if (usuario.rolId !== 2) {
             console.log('❌ Usuario no autorizado. rolId:', usuario.rolId);
             alert('Acceso denegado. Solo operarios pueden acceder.');
-            localStorage.clear();
+            sessionStorage.clear();
             window.location.href = 'loginOperario.html';
         }
     } catch (error) {
         console.error('❌ Error al parsear usuario:', error);
-        localStorage.clear();
+        sessionStorage.clear();
         window.location.href = 'loginOperario.html';
     }
 }
@@ -43,7 +43,7 @@ function verificarAutenticacion() {
 // MOSTRAR NOMBRE DEL USUARIO
 // ==========================================
 function mostrarNombreUsuario() {
-    const usuarioData = localStorage.getItem('usuarioData');
+    const usuarioData = sessionStorage.getItem('usuarioData');
     
     if (usuarioData) {
         try {
@@ -226,9 +226,9 @@ function cerrarSesion() {
     console.log('🚪 Cerrando sesión...');
     
     // Limpiar localStorage
-    localStorage.removeItem('token');
-    localStorage.removeItem('usuarioData');
-    localStorage.clear();
+    sessionStorage.removeItem('token');
+    sessionStorage.removeItem('usuarioData');
+    sessionStorage.clear();
 
     // Mostrar toast de despedida
     mostrarToast('Sesión cerrada exitosamente', 'info');

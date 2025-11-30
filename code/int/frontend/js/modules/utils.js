@@ -1,4 +1,47 @@
 // frontend/js/utils.js
+
+// ============================================================
+// 🔐 FUNCIONES DE MANEJO DE TOKENS (sessionStorage)
+// La sesión se cierra automáticamente al cerrar el navegador
+// ============================================================
+export function guardarToken(token) {
+  sessionStorage.setItem('token', token);
+}
+
+export function guardarRefreshToken(refreshToken) {
+  sessionStorage.setItem('refreshToken', refreshToken);
+}
+
+export function obtenerToken() {
+  return sessionStorage.getItem('token');
+}
+
+export function obtenerRefreshToken() {
+  return sessionStorage.getItem('refreshToken');
+}
+
+export function eliminarTokens() {
+  sessionStorage.removeItem('token');
+  sessionStorage.removeItem('refreshToken');
+}
+
+export function tieneTokenValido() {
+  return !!sessionStorage.getItem('token');
+}
+
+// Exponer funciones de tokens globalmente
+if (typeof window !== 'undefined') {
+  window.guardarToken = guardarToken;
+  window.guardarRefreshToken = guardarRefreshToken;
+  window.obtenerToken = obtenerToken;
+  window.obtenerRefreshToken = obtenerRefreshToken;
+  window.eliminarTokens = eliminarTokens;
+  window.tieneTokenValido = tieneTokenValido;
+}
+
+// ============================================================
+// 🎨 FUNCIONES DE UI
+// ============================================================
 export function mostrarAlerta(message, type, containerSelector = '.card-body', timeout = 4000) {
   // Remover alertas existentes
   const existingAlert = document.querySelector('.custom-alert');
@@ -123,10 +166,10 @@ if (typeof window !== 'undefined') {
 // ============================================================
 // Helper de fetch con auto-refresh de token si 401
 // Uso: authFetch(url, { method, headers, body })
-// Lee token y refreshToken desde localStorage
+// Lee token y refreshToken desde sessionStorage
 // ============================================================
 export async function authFetch(url, options = {}) {
-  const token = localStorage.getItem('token');
+  const token = obtenerToken();
   const headers = Object.assign({}, options.headers || {}, token ? { 'Authorization': `Bearer ${token}` } : {});
   const exec = async () => fetch(url, { ...options, headers });
 
@@ -135,7 +178,7 @@ export async function authFetch(url, options = {}) {
     return resp;
   }
   // Intentar refresh
-  const refreshToken = localStorage.getItem('refreshToken');
+  const refreshToken = obtenerRefreshToken();
   if (!refreshToken) return resp; // sin refresh
 
   try {
@@ -146,8 +189,8 @@ export async function authFetch(url, options = {}) {
     });
     const data = await r.json();
     if (data.success && data.token) {
-      localStorage.setItem('token', data.token);
-      if (data.refreshToken) localStorage.setItem('refreshToken', data.refreshToken);
+      guardarToken(data.token);
+      if (data.refreshToken) guardarRefreshToken(data.refreshToken);
       // Reintentar original
       const newHeaders = Object.assign({}, headers, { 'Authorization': `Bearer ${data.token}` });
       resp = await fetch(url, { ...options, headers: newHeaders });

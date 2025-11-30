@@ -65,34 +65,34 @@
                             <div class="form-row-custom compact mb-3">
                                 <div class="form-group">
                                     <label for="dni" class="form-label">DNI</label>
-                                    <input type="text" class="form-control form-control-sm" id="dni" name="dni" placeholder="DNI" required>
+                                    <input type="text" class="form-control form-control-sm" id="dni" name="dni" placeholder="12345678" maxlength="8" pattern="[0-9]{8}" title="Debe contener exactamente 8 dígitos numéricos" inputmode="numeric" required>
                                 </div>
 
                                 <div class="form-group">
                                     <label for="telefono" class="form-label">Teléfono</label>
-                                    <input type="tel" class="form-control form-control-sm" id="telefono" name="telefono" placeholder="Teléfono" required>
+                                    <input type="tel" class="form-control form-control-sm" id="telefono" name="telefono" placeholder="987654321" maxlength="9" pattern="9[0-9]{8}" title="Debe iniciar con 9 y tener exactamente 9 dígitos" inputmode="numeric" required>
                                 </div>
 
                                 <div class="form-group">
                                     <label for="nombre" class="form-label">Nombre</label>
-                                    <input type="text" class="form-control form-control-sm" id="nombre" name="nombre" placeholder="Nombre" required>
+                                    <input type="text" class="form-control form-control-sm" id="nombre" name="nombre" placeholder="Juan" pattern="[A-Za-zÁÉÍÓÚáéíóúÑñ\s]{2,50}" title="Solo letras y espacios (2-50 caracteres)" minlength="2" maxlength="50" required>
                                 </div>
 
                                 <div class="form-group">
                                     <label for="primerApellido" class="form-label">1er Apellido</label>
-                                    <input type="text" class="form-control form-control-sm" id="primerApellido" name="primerApellido" placeholder="Apellido" required>
+                                    <input type="text" class="form-control form-control-sm" id="primerApellido" name="primerApellido" placeholder="Pérez" pattern="[A-Za-zÁÉÍÓÚáéíóúÑñ\s]{2,50}" title="Solo letras y espacios (2-50 caracteres)" minlength="2" maxlength="50" required>
                                 </div>
 
                                 <div class="form-group">
                                     <label for="segundoApellido" class="form-label">2º Apellido</label>
-                                    <input type="text" class="form-control form-control-sm" id="segundoApellido" name="segundoApellido" placeholder="Apellido (opcional)" >
+                                    <input type="text" class="form-control form-control-sm" id="segundoApellido" name="segundoApellido" placeholder="García" pattern="[A-Za-zÁÉÍÓÚáéíóúÑñ\s]{0,50}" title="Solo letras y espacios (máximo 50 caracteres)" maxlength="50">
                                 </div>
                             </div>
 
                             <div class="form-row-custom compact mb-3">
                                 <div class="form-group">
                                     <label for="placa" class="form-label">Placa</label>
-                                    <input type="text" class="form-control form-control-sm" id="placa" name="placa" placeholder="ABC-123 / ABC123" required>
+                                    <input type="text" class="form-control form-control-sm" id="placa" name="placa" placeholder="ABC-123 o ABC123" pattern="[A-Z]{3}-?[0-9]{3}" title="Formato: 3 letras seguidas de 3 números (con o sin guión)" maxlength="7" style="text-transform: uppercase;" required>
                                 </div>
 
                                 <div class="form-group">
@@ -126,9 +126,9 @@
                                 <button type="submit" class="btn btn-elegant btn-sm flex-grow-1">
                                     <i class="fas fa-sign-in-alt me-2"></i>Registrar
                                 </button>
-                                <a href="operario.html" class="btn btn-outline-elegant btn-sm">
+                                <!-- <a href="operario.html" class="btn btn-outline-elegant btn-sm">
                                     <i class="fas fa-times me-1"></i>Cancelar
-                                </a>
+                                </a> -->
                             </div>
                         </form>
 
@@ -147,7 +147,8 @@
                                             <th>Tipo Vehículo</th>
                                             <th>Espacio</th>
                                             <th>Hora Entrada</th>
-                                            <th>Observaciones</th>
+                                            <th>Operario</th>
+                                            <th>Estado</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -168,7 +169,7 @@
 
     <!-- Bootstrap JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    <script type="module" src="../js/registroEntrada.js"></script>
+    <script type="module" src="../js/services/registroEntrada.js"></script>
 </body>
 
 </html>

@@ -165,6 +165,93 @@ exports.eliminarUsuario = async (req, res) => {
         });
     }
 };
+
+// ==========================================
+// ELIMINAR USUARIO FÍSICAMENTE (HARD DELETE) 🔥
+// ==========================================
+exports.eliminarUsuarioFisico = async (req, res) => {
+    try {
+        const { id } = req.params;
+
+        console.log(`🔥 ELIMINACIÓN FÍSICA - Usuario ID: ${id}`);
+
+        // Verificar que el usuario existe
+        const usuario = await usuarioService.obtenerPorId(id);
+        if (!usuario) {
+            return res.status(404).json({
+                success: false,
+                message: 'Usuario no encontrado'
+            });
+        }
+
+        // Prevenir eliminación del admin root
+        if (usuario.username === 'root' || usuario.rolId === 1) {
+            return res.status(403).json({
+                success: false,
+                message: 'No se puede eliminar el usuario administrador principal'
+            });
+        }
+
+        // Eliminar físicamente de la base de datos
+        await usuarioService.eliminarFisico(id);
+
+        res.status(200).json({
+            success: true,
+            message: `Usuario "${usuario.username}" eliminado permanentemente de la base de datos. ` +
+                     `Los registros relacionados ahora no tienen operario asignado.`
+        });
+
+    } catch (error) {
+        console.error('❌ Error al eliminar físicamente usuario:', error);
+        
+        // Mensaje más específico para errores de Foreign Key
+        let mensajeError = error.message;
+        if (error.message.includes('foreign key constraint')) {
+            mensajeError = 'No se puede eliminar el usuario porque tiene registros asociados. ' +
+                          'Por favor, modifica la base de datos para permitir valores NULL en operarioEntradaId.';
+        }
+        
+        res.status(500).json({
+            success: false,
+            message: 'Error al eliminar usuario físicamente',
+            error: mensajeError
+        });
+    }
+};
+
+// ==========================================
+// ✅ NUEVO: VALIDAR CONTRASEÑA
+// ==========================================
+exports.validarPassword = async (req, res) => {
+    try {
+        const { password } = req.body;
+        
+        if (!password) {
+            return res.status(400).json({
+                success: false,
+                message: 'Password es requerido'
+            });
+        }
+
+        // Usar ValidacionService
+        const ValidacionService = require('../services/ValidacionService');
+        const validacionService = new ValidacionService();
+        
+        const resultado = validacionService.validarPassword(password);
+        
+        res.json({
+            success: true,
+            data: resultado
+        });
+    } catch (error) {
+        console.error('❌ Error en validarPassword:', error);
+        res.status(500).json({
+            success: false,
+            message: 'Error al validar password: ' + error.message
+        });
+    }
+};
+
 // Usuario con contraseña Hasheada eliminado
 /*// ============================================================
 // UsuarioController.js - Controlador de Usuarios

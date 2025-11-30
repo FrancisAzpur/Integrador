@@ -5,9 +5,9 @@
 
 /**
  * Middleware que verifica si el usuario tiene el rol permitido
- * @param {Number} rolIdPermitido - ID del rol permitido (1=Admin, 2=Operario)
+ * @param {Array|String} rolesPermitidos - Array de nombres de roles permitidos o nombre único
  */
-const roleMiddleware = (rolIdPermitido) => {
+const roleMiddleware = (rolesPermitidos) => {
     return (req, res, next) => {
         try {
             // Verificar si el usuario está autenticado
@@ -18,8 +18,11 @@ const roleMiddleware = (rolIdPermitido) => {
                 });
             }
 
-            // Verificar si tiene el rol correcto
-            if (req.usuario.rolId !== rolIdPermitido) {
+            // Convertir a array si es un string
+            const roles = Array.isArray(rolesPermitidos) ? rolesPermitidos : [rolesPermitidos];
+
+            // Verificar si tiene el rol correcto por nombre
+            if (!roles.includes(req.usuario.nombreRol)) {
                 return res.status(403).json({
                     success: false,
                     message: 'Acceso denegado: No tienes permisos para realizar esta acción'

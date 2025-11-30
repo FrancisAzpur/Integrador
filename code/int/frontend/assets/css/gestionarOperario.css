@@ -524,16 +524,28 @@ footer small {
     box-shadow: 0 4px 8px rgba(23, 162, 184, 0.3); /* Sombra */
 }
 
-/* Botón DESACTIVAR (rojo) */
+/* Botón DESACTIVAR (naranja suave - soft delete) */
 .btn-desactivar {
-    background-color: #dc3545;  /* Color rojo */
+    background-color: #fd7e14;  /* Color naranja */
     color: white;
 }
 
 .btn-desactivar:hover {
-    background-color: #c82333;  /* Rojo más oscuro */
+    background-color: #e86100;  /* Naranja más oscuro */
     transform: translateY(-2px);
-    box-shadow: 0 4px 8px rgba(220, 53, 69, 0.3);
+    box-shadow: 0 4px 8px rgba(253, 126, 20, 0.3);
+}
+
+/* Botón ELIMINAR FÍSICO (rojo fuerte - hard delete) */
+.btn-eliminar {
+    background-color: #dc3545;  /* Color rojo intenso */
+    color: white;
+}
+
+.btn-eliminar:hover {
+    background-color: #bb2d3b;  /* Rojo más oscuro */
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(220, 53, 69, 0.4);
 }
 
 /* Botón ACTIVAR (verde) */

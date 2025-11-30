@@ -3,9 +3,9 @@
 require('path');
 require('module');
 require('fs');
-
+ // Intentar cargar el backend desde la ruta relativa correcta
 try {
-  require('./code/int/backend/app.js');
+  require('./code/int/backend/app.js'); // Ruta corregida
 } catch (e) {
   console.error('No se pudo iniciar el backend desde el lanzador raíz.');
   console.error('Asegúrate de que la ruta relativa es correcta o ejecuta desde: code/int/backend');

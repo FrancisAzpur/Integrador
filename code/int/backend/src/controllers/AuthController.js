@@ -13,7 +13,12 @@ const refreshTokenDAO = new RefreshTokenDAO();
 
 // Helper para crear par de tokens y persistir refresh
 async function emitirTokensYGuardar(user) {
-    const payload = { id: user.id, username: user.username, rolId: user.rolId };
+    const payload = { 
+        id: user.id, 
+        username: user.username, 
+        rolId: user.rolId,
+        nombreRol: user.nombreRol
+    };
     const accessToken = jwtUtils.generarAccessToken(payload);
 
     // Crear refresh token aleatorio + jti

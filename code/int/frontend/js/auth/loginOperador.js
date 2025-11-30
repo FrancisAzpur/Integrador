@@ -4,7 +4,7 @@
 // ============================================================
 
 document.addEventListener('DOMContentLoaded', () => {
-    localStorage.removeItem('usuarioData');
+    sessionStorage.removeItem('usuarioData');
     console.log('🔄 Storage limpiado');
 });
 
@@ -51,11 +51,12 @@ if (loginForm) {
             const data = await response.json();
 
             if (data.success) {
-                localStorage.setItem('token', data.token);
+                // ✅ Usar sessionStorage en lugar de localStorage
+                sessionStorage.setItem('token', data.token);
                 if (data.refreshToken) {
-                    localStorage.setItem('refreshToken', data.refreshToken);
+                    sessionStorage.setItem('refreshToken', data.refreshToken);
                 }
-                localStorage.setItem('usuarioData', JSON.stringify(data.usuario));
+                sessionStorage.setItem('usuarioData', JSON.stringify(data.usuario));
 
                 mostrarToast('¡Bienvenido!', 'success');
 
@@ -81,8 +82,8 @@ if (loginForm) {
 
 // Auto refresh periódico similar al admin
 setInterval(async () => {
-    const token = localStorage.getItem('token');
-    const refresh = localStorage.getItem('refreshToken');
+    const token = sessionStorage.getItem('token');
+    const refresh = sessionStorage.getItem('refreshToken');
     if (!token || !refresh) return;
     try {
         const payloadBase64 = token.split('.')[1];
@@ -97,8 +98,8 @@ setInterval(async () => {
             });
             const data = await resp.json();
             if (data.success && data.token) {
-                localStorage.setItem('token', data.token);
-                if (data.refreshToken) localStorage.setItem('refreshToken', data.refreshToken);
+                sessionStorage.setItem('token', data.token);
+                if (data.refreshToken) sessionStorage.setItem('refreshToken', data.refreshToken);
                 console.log('🔄 Token refrescado (operario)');
             }
         }

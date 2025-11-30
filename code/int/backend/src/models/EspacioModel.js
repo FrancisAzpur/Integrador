@@ -32,7 +32,7 @@ class EspacioModel {
     // VALIDAR ESTADO
     // ==========================================
     validarEstado(estado) {
-        const estadosValidos = ['disponible', 'ocupado', 'mantenimiento'];
+        const estadosValidos = ['libre', 'ocupado', 'mantenimiento'];
         
         if (!estadosValidos.includes(estado.toLowerCase())) {
             throw new Error(`Estado inválido. Debe ser: ${estadosValidos.join(', ')}`);
@@ -167,7 +167,7 @@ class EspacioModel {
             }
 
             // Estado por defecto
-            datosEspacio.estado = datosEspacio.estado || 'disponible';
+            datosEspacio.estado = datosEspacio.estado || 'libre';
 
             const nuevoEspacio = await this.espacioDAO.crear(datosEspacio);
             console.log('✅ EspacioModel: Espacio creado con ID:', nuevoEspacio.id);

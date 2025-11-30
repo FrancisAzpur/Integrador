@@ -130,11 +130,13 @@ class RegistroModel {
                 };
             }
 
-            // Calcular tiempo y monto
+            // Calcular tiempo exacto y monto proporcional
             const horaEntrada = new Date(registro.horaEntrada);
             const horaSalida = new Date();
             const diffMs = horaSalida - horaEntrada;
-            const diffHours = Math.ceil(diffMs / (1000 * 60 * 60)); // Redondear hacia arriba
+            
+            // Calcular tiempo exacto en horas (con decimales para cálculo proporcional)
+            const diffHours = diffMs / (1000 * 60 * 60);
 
             // Asegurar tipoVehiculoId (algunos joins pueden no traerlo según datos)
             let tipoVehiculoId = registro.tipoVehiculoId;
@@ -150,11 +152,13 @@ class RegistroModel {
                 throw new Error('No se encontró tarifa para el tipo de vehículo');
             }
 
-            // Cálculo con desglose Subtotal + IGV (18%) => Total
+            // Cálculo proporcional: si estuvo 1 minuto, cobra (1/60) de la tarifa por hora
             const valorHora = Number(tarifa.tarifaPorHora || 0);
-            const subtotal = diffHours * valorHora;
-            const igv = subtotal * 0.18;
-            const montoTotal = subtotal + igv; // Guardamos el total con IGV
+            const subtotal = Math.round(diffHours * valorHora * 100) / 100;
+            const igv = Math.round(subtotal * 0.18 * 100) / 100;
+            const montoTotal = Math.round((subtotal + igv) * 100) / 100;
+
+            console.log(`💰 Cálculo: ${diffHours.toFixed(4)}h × S/${valorHora} = S/${subtotal.toFixed(2)} + IGV S/${igv.toFixed(2)} = Total S/${montoTotal.toFixed(2)}`);
 
             // Actualizar registro (solo se persiste el total; subtotal e igv se derivan)
             await this.registroDAO.updateSalida(
@@ -165,7 +169,7 @@ class RegistroModel {
             );
 
             // Liberar espacio
-            await this.espacioDAO.updateEstado(registro.espacioId, 'disponible');
+            await this.espacioDAO.updateEstado(registro.espacioId, 'libre');
 
             const actualizado = await this.registroDAO.getRegistroWithDetails(registroId);
             // Adjuntar desglose calculado (no se almacena en BD, sólo respuesta útil)
@@ -189,6 +193,14 @@ class RegistroModel {
             return registrosConDetalles;
         } catch (error) {
             throw new Error(`Error obteniendo registros activos: ${error.message}`);
+        }
+    }
+
+    async getTodosLosRegistros() {
+        try {
+            return await this.registroDAO.findAllWithDetails();
+        } catch (error) {
+            throw new Error(`Error obteniendo todos los registros: ${error.message}`);
         }
     }
 
@@ -219,16 +231,23 @@ class RegistroModel {
                 if (!tarifa) warnings.push('No hay tarifa vigente para el tipo de vehículo');
             }
 
-            // Tiempo y cálculo
+            // Tiempo y cálculo proporcional exacto
             const horaEntrada = new Date(reg.horaEntrada);
             const horaSalida = reg.horaSalida ? new Date(reg.horaSalida) : new Date();
             const diffMs = horaSalida - horaEntrada;
-            const horas = Math.ceil(diffMs / (1000 * 60 * 60));
-            const minutos = Math.floor(diffMs / 60000) % 60;
+            
+            // Calcular tiempo exacto
+            const horasExactas = diffMs / (1000 * 60 * 60);
+            const horasEnteras = Math.floor(diffMs / (1000 * 60 * 60));
+            const minutos = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
+            const segundos = Math.floor((diffMs % (1000 * 60)) / 1000);
+            
             const tarifaHora = tarifa ? Number(tarifa.tarifaPorHora || 0) : 0;
-            const subtotal = horas * tarifaHora;
-            const igv = subtotal * 0.18;
-            const totalEstimado = subtotal + igv;
+            
+            // Cálculo proporcional: si estuvo 1 minuto, cobra (1/60) de la tarifa por hora
+            const subtotal = Math.round(horasExactas * tarifaHora * 100) / 100;
+            const igv = Math.round(subtotal * 0.18 * 100) / 100;
+            const totalEstimado = Math.round((subtotal + igv) * 100) / 100;
 
             return {
                 success: true,
@@ -244,7 +263,13 @@ class RegistroModel {
                     tipoVehiculo: reg.tipoVehiculo,
                     horaEntrada: reg.horaEntrada,
                     horaSalida: reg.horaSalida || null,
-                    tiempo: { horas, minutos },
+                    tiempo: { 
+                        horas: horasEnteras, 
+                        minutos, 
+                        segundos,
+                        horasExactas: horasExactas.toFixed(4),
+                        descripcion: `${horasEnteras}h ${minutos}m ${segundos}s`
+                    },
                     tarifaPorHora: tarifaHora,
                     montoRegistro: reg.montoTotal != null ? Number(reg.montoTotal) : null,
                     subtotal,

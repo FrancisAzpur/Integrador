@@ -60,7 +60,9 @@ router.get('/reporte/general', async (req, res) => {
                     c.segundoApellido
                 ) as nombre_completo,
                 e.codigoEspacio as espacio,
+                u1.id as operario_entrada_id,
                 CONCAT(u1.nombreCompleto) as operario_entrada,
+                u2.id as operario_salida_id,
                 CONCAT(IFNULL(u2.nombreCompleto, '')) as operario_salida,
                 TIMESTAMPDIFF(HOUR, r.horaEntrada, 
                     CASE 
@@ -79,7 +81,7 @@ router.get('/reporte/general', async (req, res) => {
             INNER JOIN TiposVehiculo tv ON v.tipoVehiculoId = tv.id
             INNER JOIN Tarifas t ON tv.id = t.tipoVehiculoId
             INNER JOIN Espacios e ON r.espacioId = e.id
-            INNER JOIN Clientes c ON r.clienteEntradaId = c.id
+            LEFT JOIN Clientes c ON r.clienteEntradaId = c.id
             INNER JOIN Usuarios u1 ON r.operarioEntradaId = u1.id
             LEFT JOIN Usuarios u2 ON r.operarioSalidaId = u2.id
             WHERE DATE(r.horaEntrada) BETWEEN ? AND ?
@@ -97,7 +99,7 @@ router.get('/reporte/general', async (req, res) => {
         console.log('🔍 Ejecutando query:', query);
         console.log('📍 Parámetros:', params);
 
-    const registros = await db.query(query, params);
+        const registros = await db.query(query, params);
         console.log(`✅ Registros encontrados: ${registros.length}`);
 
         // Calcular totales y formatear datos
@@ -152,8 +154,42 @@ router.get('/reporte/general', async (req, res) => {
 // GET - Obtener todos los registros
 router.get('/', async (req, res) => {
     try {
-        console.log('📋 GET /api/registros - Solicitando todos los registros');
-        const registros = await db.query('SELECT * FROM Registros ORDER BY horaEntrada DESC');
+        console.log('📋 GET /api/registros - Solicitando todos los registros con detalles');
+        
+        const sql = `
+            SELECT 
+                r.id,
+                r.vehiculoId,
+                r.espacioId,
+                r.horaEntrada as fechaHoraEntrada,
+                r.horaSalida as fechaHoraSalida,
+                r.montoTotal,
+                r.estado,
+                v.placa,
+                CONCAT(SUBSTRING(v.placa, 1, 3), '-', SUBSTRING(v.placa, 4, 3)) as placaFormateada,
+                tv.nombreTipo as nombreTipoVehiculo,
+                t.tarifaPorHora,
+                e.codigoEspacio as numeroEspacio,
+                e.codigoEspacio,
+                c.nombre as nombreCliente,
+                c.primerApellido as apellidoCliente,
+                CONCAT(c.nombre, ' ', COALESCE(c.primerApellido, '')) as clienteCompleto,
+                c.dni as dniCliente,
+                c.telefono as telefonoCliente,
+                ue.nombreCompleto as nombreOperarioEntrada,
+                us.nombreCompleto as nombreOperarioSalida
+            FROM Registros r
+            LEFT JOIN Vehiculos v ON r.vehiculoId = v.id
+            LEFT JOIN TiposVehiculo tv ON v.tipoVehiculoId = tv.id
+            LEFT JOIN Tarifas t ON v.tipoVehiculoId = t.tipoVehiculoId
+            LEFT JOIN Espacios e ON r.espacioId = e.id
+            LEFT JOIN Clientes c ON r.clienteEntradaId = c.id
+            LEFT JOIN Usuarios ue ON r.operarioEntradaId = ue.id
+            LEFT JOIN Usuarios us ON r.operarioSalidaId = us.id
+            ORDER BY r.horaEntrada DESC
+        `;
+        
+        const registros = await db.query(sql);
         
         console.log(`✅ Registros encontrados: ${registros.length}`);
         
@@ -170,6 +206,9 @@ router.get('/', async (req, res) => {
         });
     }
 });
+
+// GET - Obtener todos los registros con detalles completos (cliente, vehículo, operarios)
+router.get('/todos/completos', registroController.obtenerTodosLosRegistros);
 
 // GET - Obtener registros activos (con detalles enriquecidos)
 router.get('/activos', registroController.obtenerRegistrosActivos);
@@ -198,6 +237,170 @@ router.get('/:id', async (req, res) => {
         res.status(500).json({
             success: false,
             message: 'Error al obtener registro: ' + error.message
+        });
+    }
+});
+
+// ============================================================
+// SOFT DELETE - Eliminación lógica de registros
+// ============================================================
+
+// PUT - Desactivar registro (soft delete)
+router.put('/desactivar/:id', authMiddleware, async (req, res) => {
+    try {
+        const { id } = req.params;
+        console.log(`🗑️ Desactivando registro ID: ${id}`);
+        
+        const result = await db.query(
+            'UPDATE Registros SET registro_estado = ? WHERE id = ?',
+            ['inactivo', id]
+        );
+        
+        if (result.affectedRows === 0) {
+            return res.status(404).json({
+                success: false,
+                message: 'Registro no encontrado'
+            });
+        }
+        
+        res.json({
+            success: true,
+            message: 'Registro desactivado correctamente'
+        });
+    } catch (error) {
+        console.error('❌ Error al desactivar registro:', error);
+        res.status(500).json({
+            success: false,
+            message: 'Error al desactivar registro: ' + error.message
+        });
+    }
+});
+
+// PUT - Activar registro (restaurar)
+router.put('/activar/:id', authMiddleware, async (req, res) => {
+    try {
+        const { id } = req.params;
+        console.log(`✅ Activando registro ID: ${id}`);
+        
+        const result = await db.query(
+            'UPDATE Registros SET registro_estado = ? WHERE id = ?',
+            ['activo', id]
+        );
+        
+        if (result.affectedRows === 0) {
+            return res.status(404).json({
+                success: false,
+                message: 'Registro no encontrado'
+            });
+        }
+        
+        res.json({
+            success: true,
+            message: 'Registro activado correctamente'
+        });
+    } catch (error) {
+        console.error('❌ Error al activar registro:', error);
+        res.status(500).json({
+            success: false,
+            message: 'Error al activar registro: ' + error.message
+        });
+    }
+});
+
+// GET - Obtener registros con filtro de estado (activo/inactivo/todos)
+router.get('/filtro/estado/:estado', authMiddleware, async (req, res) => {
+    try {
+        const { estado } = req.params;
+        console.log(`📋 Obteniendo registros con estado: ${estado}`);
+        
+        let whereClause = '';
+        if (estado === 'activo') {
+            whereClause = "WHERE r.registro_estado = 'activo'";
+        } else if (estado === 'inactivo') {
+            whereClause = "WHERE r.registro_estado = 'inactivo'";
+        }
+        // Si es 'todos', no aplicamos filtro
+        
+        const sql = `
+            SELECT 
+                r.id,
+                r.vehiculoId,
+                r.espacioId,
+                r.horaEntrada,
+                r.horaSalida,
+                r.montoTotal,
+                r.estado,
+                r.registro_estado,
+                v.placa,
+                CONCAT(SUBSTRING(v.placa, 1, 3), '-', SUBSTRING(v.placa, 4, 3)) as placaFormateada,
+                tv.nombreTipo as tipoVehiculo,
+                e.codigoEspacio,
+                c.nombre as clienteNombre,
+                c.primerApellido as clienteApellido,
+                c.dni as clienteDni,
+                ue.nombreCompleto as operarioEntrada,
+                us.nombreCompleto as operarioSalida
+            FROM Registros r
+            LEFT JOIN Vehiculos v ON r.vehiculoId = v.id
+            LEFT JOIN TiposVehiculo tv ON v.tipoVehiculoId = tv.id
+            LEFT JOIN Espacios e ON r.espacioId = e.id
+            LEFT JOIN Clientes c ON r.clienteEntradaId = c.id
+            LEFT JOIN Usuarios ue ON r.operarioEntradaId = ue.id
+            LEFT JOIN Usuarios us ON r.operarioSalidaId = us.id
+            ${whereClause}
+            ORDER BY r.horaEntrada DESC
+        `;
+        
+        const registros = await db.query(sql);
+        
+        res.json({
+            success: true,
+            data: registros,
+            total: registros.length
+        });
+    } catch (error) {
+        console.error('❌ Error al obtener registros filtrados:', error);
+        res.status(500).json({
+            success: false,
+            message: 'Error al obtener registros: ' + error.message
+        });
+    }
+});
+
+// GET - Estadísticas de registros activos/inactivos
+router.get('/estadisticas/estado', authMiddleware, async (req, res) => {
+    try {
+        const sql = `
+            SELECT 
+                registro_estado,
+                COUNT(*) as cantidad
+            FROM Registros
+            GROUP BY registro_estado
+        `;
+        
+        const resultado = await db.query(sql);
+        
+        const stats = {
+            activos: 0,
+            inactivos: 0,
+            total: 0
+        };
+        
+        resultado.forEach(row => {
+            if (row.registro_estado === 'activo') stats.activos = row.cantidad;
+            else if (row.registro_estado === 'inactivo') stats.inactivos = row.cantidad;
+        });
+        stats.total = stats.activos + stats.inactivos;
+        
+        res.json({
+            success: true,
+            data: stats
+        });
+    } catch (error) {
+        console.error('❌ Error al obtener estadísticas:', error);
+        res.status(500).json({
+            success: false,
+            message: 'Error al obtener estadísticas: ' + error.message
         });
     }
 });

@@ -103,6 +103,23 @@ class RegistroController {
         }
     }
 
+    obtenerTodosLosRegistros = async (req, res) => {
+        try {
+            const registros = await this.registroService.obtenerTodosLosRegistros();
+            console.log('🔍 RegistroController - Primer registro:', registros[0]);
+            res.json({
+                success: true,
+                data: registros,
+                count: registros.length
+            });
+        } catch (error) {
+            res.status(500).json({
+                success: false,
+                message: error.message
+            });
+        }
+    }
+
     diagnosticarRegistro = async (req, res) => {
         try {
             const { id } = req.params;

@@ -287,11 +287,11 @@ class UsuarioModel {
     }
 
     // ==========================================
-    // ELIMINAR USUARIO (FÍSICO)
+    // ELIMINAR USUARIO (SOFT DELETE)
     // ==========================================
     async eliminar(id) {
         try {
-            console.log(`🗑️ UsuarioModel: Eliminando usuario ${id}...`);
+            console.log(`🗑️ UsuarioModel: Desactivando usuario ${id} (soft delete)...`);
 
             // Verificar que el usuario existe
             const usuario = await this.obtenerPorId(id);
@@ -302,11 +302,44 @@ class UsuarioModel {
             }
 
             await this.usuarioDAO.eliminar(id);
-            console.log('✅ UsuarioModel: Usuario eliminado');
+            console.log('✅ UsuarioModel: Usuario desactivado');
             
-            return { message: 'Usuario eliminado exitosamente' };
+            return { message: 'Usuario desactivado exitosamente' };
         } catch (error) {
-            console.error('❌ UsuarioModel: Error al eliminar usuario:', error);
+            console.error('❌ UsuarioModel: Error al desactivar usuario:', error);
+            throw error;
+        }
+    }
+
+    // ==========================================
+    // ELIMINAR USUARIO FÍSICAMENTE (HARD DELETE) 🔥
+    // ==========================================
+    async eliminarFisico(id) {
+        try {
+            console.log(`🔥 UsuarioModel: ELIMINACIÓN FÍSICA de usuario ${id}...`);
+
+            // Verificar que el usuario existe
+            const usuario = await this.obtenerPorId(id);
+            if (!usuario) {
+                throw new Error('Usuario no encontrado');
+            }
+
+            // Evitar eliminar SOLO el usuario root (administrador principal del sistema)
+            // Permitir eliminar otros administradores y operarios
+            if (usuario.username === 'root') {
+                throw new Error('No se puede eliminar físicamente el usuario root del sistema');
+            }
+
+            // Llamar al DAO para eliminar físicamente
+            await this.usuarioDAO.eliminarFisico(id);
+            console.log(`✅ UsuarioModel: Usuario ${usuario.username} eliminado PERMANENTEMENTE`);
+            
+            return { 
+                message: 'Usuario eliminado permanentemente de la base de datos',
+                username: usuario.username 
+            };
+        } catch (error) {
+            console.error('❌ UsuarioModel: Error al eliminar físicamente usuario:', error);
             throw error;
         }
     }

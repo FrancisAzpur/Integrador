@@ -102,7 +102,7 @@ function crearEspacioElement(espacio) {
     const estado = espacio.estado || 'disponible';
     div.dataset.estado = estado;
     
-    // ✅ Aplicar clase según estado
+    // ✅ Aplicar clase según estado (disponible = libre visualmente)
     const estaOcupado = estado === 'ocupado' || estado === 'Ocupado';
     div.classList.add(estaOcupado ? 'ocupado' : 'libre');
     
@@ -131,8 +131,8 @@ function crearEspacioElement(espacio) {
 // 5. ACTUALIZAR CONTADORES
 // ==========================================
 function actualizarContadores(espacios) {
-    const libres = espacios.filter(e => e.estado === 'disponible').length;
-    const ocupados = espacios.filter(e => e.estado === 'ocupado').length;
+    const libres = espacios.filter(e => e.estado === 'disponible' || e.estado === 'libre').length;
+    const ocupados = espacios.filter(e => e.estado === 'ocupado' || e.estado === 'Ocupado').length;
     
     const contador = document.getElementById('contador');
     if (contador) {
@@ -217,10 +217,11 @@ function generarEspaciosVacios() {
 // ==========================================
 // 9. MOSTRAR ALERTAS
 // ==========================================
-function mostrarAlerta(mensaje, tipo = 'info') {
-    // Delegar a la alerta unificada; usar contenedor específico de esta página
-    if (window && typeof window.mostrarAlerta === 'function') {
-        window.mostrarAlerta(mensaje, tipo, '#alerta-contenedor', 4000);
+function mostrarAlertaLocal(mensaje, tipo = 'info') {
+    // Usar la alerta global si existe, sino fallback local
+    const alertaGlobal = window._mostrarAlertaGlobal;
+    if (alertaGlobal && typeof alertaGlobal === 'function') {
+        alertaGlobal(mensaje, tipo, '#alerta-contenedor', 4000);
     } else {
         // Fallback minimal si por alguna razón utils no cargó
         const contenedor = document.getElementById('alerta-contenedor');
@@ -239,6 +240,11 @@ function mostrarAlerta(mensaje, tipo = 'info') {
         `;
         setTimeout(() => contenedor.innerHTML = '', 4000);
     }
+}
+
+// Alias para compatibilidad
+function mostrarAlerta(mensaje, tipo = 'info') {
+    mostrarAlertaLocal(mensaje, tipo);
 }
 
 // ==========================================

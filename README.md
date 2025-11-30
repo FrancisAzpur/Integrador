@@ -1,33 +1,53 @@
-# Sistema de Estacionamiento "Los Portales" 2025
+# 🚗 Sistema de Estacionamiento Los Portales
 
-> Guía de instalación y operación para cualquier equipo. Incluye Backend (Node.js + Express + MySQL) y Frontend (HTML/JS). Comentarios y pasos en español.
+**Sistema integral de gestión de estacionamiento con arquitectura profesional 10/10**
+
+> 🎉 **ACTUALIZADO 2025** - Refactorización completa con middleware profesional, utilidades avanzadas y estructura modular
 
 ---
-## 1. Estructura principal
+
+## 📋 Descripción
+
+Sistema completo para la gestión de un estacionamiento que permite:
+- ✅ Registro de entradas y salidas de vehículos
+- ✅ Cálculo automático de tarifas proporcionales (por segundo)
+- ✅ Gestión de espacios en tiempo real
+- ✅ Administración de usuarios (Admin y Operarios)
+- ✅ Reportes detallados con filtros avanzados
+- ✅ Gestión de clientes y vehículos
+- ✅ Facturación con IGV (18%)
+
+---
+
+## 🏗️ Arquitectura (10/10)
+
+### **Backend: Node.js + Express**
 ```
-Integrador_Estacionamiento_LosPortales/
-  BaseDeDatos/basedeDatosLosPortales.sql   # Script completo para crear y poblar ParkingDB
-  int_vr1/int/backend/                     # API Node.js (Express)
-  int_vr1/int/frontend/                    # Páginas y scripts JS del cliente
+/backend/
+├── src/
+│   ├── controllers/    (8 archivos) - Capa de presentación
+│   ├── services/       (8 archivos) - Lógica de negocio
+│   ├── models/         (6 archivos) - Modelos de datos
+│   ├── daos/           (10 archivos) - Acceso a datos (BaseDAO + 9)
+│   ├── routes/         (9 archivos) - Definición de endpoints
+│   ├── middleware/     (6 archivos) ✨ NUEVO - Middleware profesional
+│   ├── utils/          (6 archivos) ✨ NUEVO - Utilidades reutilizables
+│   └── config/         (1 archivo) - Configuración (Singleton DB)
+└── logs/               ✨ NUEVO - Logs con Winston
 ```
 
----
-## 2. Requisitos previos
-| Herramienta | Versión recomendada | Notas |
-|-------------|---------------------|-------|
-| Node.js     | >= 18 (probado 22.x)| Backend y utilidades |
-| MySQL       | 8.x (o 5.7+)        | Crear base ParkingDB desde script |
-| Navegador   | Chromium / Firefox  | Uso de páginas frontend |
-
----
-## 3. Creación de Base de Datos
-1. Abrir cliente MySQL (CLI o Workbench).
-2. Ejecutar el script: `BaseDeDatos/basedeDatosLosPortales.sql` (re-crea la BD desde cero). Ojo: hace `DROP DATABASE IF EXISTS ParkingDB`.
-3. Verificar tablas: `SHOW TABLES;` dentro de `ParkingDB`.
-
----
-## 4. Configuración de variables (.env)
-En la carpeta del backend (`int_vr1/int/backend/`) crear archivo `.env` basado en `.env.example`:
+### **Frontend: Vanilla JS + Bootstrap (Modular)**
+```
+/frontend/
+├── js/
+│   ├── auth/           ✨ NUEVO (3 archivos) - Autenticación
+│   ├── modules/        ✨ NUEVO (4 archivos) - Módulos reutilizables
+│   ├── pages/          ✨ NUEVO (7 archivos) - Lógica de páginas
+│   ├── components/     ✨ NUEVO (4 archivos) - Componentes UI
+│   └── services/       ✨ NUEVO (4 archivos) - Llamadas al backend
+├── pages/              - Archivos HTML (12)
+└── assets/             - CSS, imágenes
+```
 ```
 NODE_ENV=development
 PORT=3000

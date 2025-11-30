@@ -38,11 +38,11 @@ async function cargarOperarios() {
         mostrarCargando();
         console.log('🔄 Cargando operarios...');
 
-        // ✅ OBTENER TOKEN DEL LOCALSTORAGE
-        const token = localStorage.getItem('token');
+        // ✅ OBTENER TOKEN DEL SESSIONSTORAGE
+        const token = sessionStorage.getItem('token');
         
         if (!token) {
-            mostrarError('No hay sesión activa. Por favor, inicie sesión.');
+            mostrarNotificacionElegante('No hay sesión activa. Por favor, inicie sesión.', 'error');
             setTimeout(() => {
                 window.location.href = 'loginAdministrador.html';
             }, 2000);
@@ -61,8 +61,8 @@ async function cargarOperarios() {
         console.log('📡 Respuesta HTTP:', response.status);
 
         if (response.status === 401) {
-            mostrarError('Sesión expirada. Redirigiendo al login...');
-            localStorage.clear();
+            mostrarNotificacionElegante('Sesión expirada. Redirigiendo al login...', 'error');
+            sessionStorage.clear();
             setTimeout(() => {
                 window.location.href = 'loginAdministrador.html';
             }, 2000);
@@ -146,12 +146,23 @@ function actualizarTabla() {
                         <button 
                             class="btn-accion btn-desactivar" 
                             onclick="desactivarOperario(${usuario.id})" 
-                            title="Desactivar operario"
+                            title="Desactivar operario (soft delete)"
+                        >
+                            <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                                <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"/>
+                                <path d="M5 8a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5A.5.5 0 0 1 5 8z"/>
+                            </svg>
+                            Desactivar
+                        </button>
+                        <button 
+                            class="btn-accion btn-eliminar" 
+                            onclick="eliminarOperarioFisico(${usuario.id}, '${usuario.username}')" 
+                            title="Eliminar permanentemente (hard delete)"
                         >
                             <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
                                 <path d="M11 1.5v1h3.5a.5.5 0 0 1 0 1h-.538l-.853 10.66A2 2 0 0 1 11.115 16h-6.23a2 2 0 0 1-1.994-1.84L2.038 3.5H1.5a.5.5 0 0 1 0-1H5v-1A1.5 1.5 0 0 1 6.5 0h3A1.5 1.5 0 0 1 11 1.5zM4.5 5.029l.5 8.5a.5.5 0 1 0 .998-.06l-.5-8.5a.5.5 0 1 0-.998.06zm6.53-.528a.5.5 0 0 0-.528.47l-.5 8.5a.5.5 0 0 0 .998.058l.5-8.5a.5.5 0 0 0-.47-.528zM8 4.5a.5.5 0 0 0-.5.5v8.5a.5.5 0 0 0 1 0V5a.5.5 0 0 0-.5-.5z"/>
                             </svg>
-                            Desactivar
+                            Eliminar
                         </button>
                     ` : `
                         <button 
@@ -183,7 +194,7 @@ function actualizarTabla() {
 async function manejarSubmitFormulario(e) {
     e.preventDefault();
 
-    const token = localStorage.getItem('token');  // ✅ AGREGAR TOKEN
+    const token = sessionStorage.getItem('token');  // ✅ AGREGAR TOKEN
     if (!token) {
         mostrarNotificacion('❌ No hay sesión activa', 'error');
         return;
@@ -194,7 +205,7 @@ async function manejarSubmitFormulario(e) {
     const nombreCompleto = document.getElementById('nombreCompleto').value.trim();
 
     if (!username || !password || !nombreCompleto) {
-        mostrarNotificacion('❌ Todos los campos son obligatorios', 'error');
+        mostrarNotificacionElegante('Todos los campos son obligatorios', 'warning');
         return;
     }
 
@@ -233,18 +244,18 @@ async function manejarSubmitFormulario(e) {
         const result = await response.json();
 
         if (result.success) {
-            mostrarNotificacion(
-                usuarioEditando ? '✅ Operario actualizado exitosamente' : '✅ Operario creado exitosamente',
+            mostrarNotificacionElegante(
+                usuarioEditando ? 'Operario actualizado correctamente' : 'Usuario creado correctamente',
                 'success'
             );
             limpiarFormulario();
             cargarOperarios();
         } else {
-            mostrarNotificacion('❌ Error: ' + result.message, 'error');
+            mostrarNotificacionElegante('Error: ' + result.message, 'error');
         }
     } catch (error) {
         console.error('❌ Error:', error);
-        mostrarNotificacion('❌ Error al procesar la solicitud', 'error');
+        mostrarNotificacionElegante('Error al procesar la solicitud', 'error');
     }
 }
 
@@ -290,7 +301,7 @@ async function desactivarOperario(id) {
         return;
     }
 
-    const token = localStorage.getItem('token');  // ✅ AGREGAR TOKEN
+    const token = sessionStorage.getItem('token');  // ✅ AGREGAR TOKEN
     if (!token) {
         mostrarNotificacion('❌ No hay sesión activa', 'error');
         return;
@@ -324,6 +335,67 @@ async function desactivarOperario(id) {
 }
 
 // ==========================================
+// ELIMINAR OPERARIO FÍSICAMENTE (HARD DELETE) 🔥
+// ==========================================
+async function eliminarOperarioFisico(id, username) {
+    const token = sessionStorage.getItem('token');
+    if (!token) {
+        mostrarNotificacion('❌ No hay sesión activa', 'error');
+        return;
+    }
+
+    // ⚠️ CONFIRMACIÓN DOBLE para evitar eliminaciones accidentales
+    const confirmar1 = confirm(
+        `⚠️ ADVERTENCIA: ELIMINACIÓN PERMANENTE\n\n` +
+        `¿Estás seguro de ELIMINAR PERMANENTEMENTE al operario "${username}"?\n\n` +
+        `Esta acción NO SE PUEDE DESHACER.\n` +
+        `El usuario será borrado completamente de la base de datos.\n\n` +
+        `Si solo quieres desactivarlo temporalmente, usa el botón "Desactivar".`
+    );
+
+    if (!confirmar1) {
+        return;
+    }
+
+    // Segunda confirmación
+    const confirmar2 = confirm(
+        `🚨 ÚLTIMA CONFIRMACIÓN\n\n` +
+        `Escribe el nombre de usuario para confirmar:\n` +
+        `Usuario: ${username}\n\n` +
+        `¿Confirmas la ELIMINACIÓN PERMANENTE?`
+    );
+
+    if (!confirmar2) {
+        mostrarNotificacion('❌ Eliminación cancelada', 'warning');
+        return;
+    }
+
+    try {
+        console.log(`🗑️ Eliminando operario ID: ${id}`);
+
+        const response = await fetch(`${API_BASE_URL}/usuarios/${id}/eliminar-fisico`, {
+            method: 'DELETE',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`
+            }
+        });
+
+        const result = await response.json();
+
+        if (response.ok && result.success) {
+            mostrarNotificacion(`✅ Operario "${username}" eliminado permanentemente`, 'success');
+            cargarOperarios(); // Recargar la tabla
+        } else {
+            mostrarNotificacion(`❌ Error: ${result.message || 'No se pudo eliminar'}`, 'error');
+        }
+    } catch (error) {
+        console.error('❌ Error al eliminar operario:', error);
+        mostrarNotificacion('❌ Error al eliminar operario: ' + error.message, 'error');
+    }
+}
+
+// ==========================================
 // ACTIVAR OPERARIO CON TOKEN
 // ==========================================
 async function activarOperario(id) {
@@ -334,7 +406,7 @@ async function activarOperario(id) {
         return;
     }
 
-    const token = localStorage.getItem('token');  // ✅ AGREGAR TOKEN
+    const token = sessionStorage.getItem('token');  // ✅ AGREGAR TOKEN
     if (!token) {
         mostrarNotificacion('❌ No hay sesión activa', 'error');
         return;
@@ -410,6 +482,10 @@ function mostrarCargando() {
 }
 
 function mostrarError(mensaje) {
+    // Mostrar notificación elegante
+    mostrarNotificacionElegante(mensaje, 'error');
+    
+    // También actualizar la tabla si existe
     const tbody = document.getElementById('tabla-operarios-body');
     if (tbody) {
         tbody.innerHTML = `
@@ -422,8 +498,19 @@ function mostrarError(mensaje) {
     }
 }
 
-function mostrarNotificacion(mensaje, tipo) {
-    alert(mensaje);
+function mostrarNotificacion(mensaje, tipo = 'info') {
+    // Remover emoji del mensaje si existe
+    const mensajeSinEmoji = mensaje.replace(/^[❌✅⚠️ℹ️📝]\s*/, '');
+    
+    // Mapear tipos antiguos a nuevos
+    const tipoMap = {
+        'error': 'error',
+        'success': 'success', 
+        'warning': 'warning',
+        'info': 'info'
+    };
+    
+    mostrarNotificacionElegante(mensajeSinEmoji, tipoMap[tipo] || 'info');
 }
 
 // Animación de carga
@@ -444,6 +531,145 @@ style.textContent = `
     }
 `;
 document.head.appendChild(style);
+
+// ==========================================
+// NOTIFICACIÓN FLOTANTE ELEGANTE
+// ==========================================
+function mostrarNotificacionElegante(mensaje, tipo = 'info') {
+    // Crear o obtener contenedor de notificaciones
+    let container = document.getElementById('notificaciones-container');
+    if (!container) {
+        container = document.createElement('div');
+        container.id = 'notificaciones-container';
+        container.style.cssText = `
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 10000;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        `;
+        document.body.appendChild(container);
+    }
+
+    // Configuración de colores e iconos según tipo
+    const configs = {
+        success: {
+            bg: 'linear-gradient(135deg, #28a745 0%, #20c997 100%)',
+            icon: '✅',
+            shadowColor: 'rgba(40, 167, 69, 0.4)'
+        },
+        error: {
+            bg: 'linear-gradient(135deg, #dc3545 0%, #c82333 100%)',
+            icon: '❌',
+            shadowColor: 'rgba(220, 53, 69, 0.4)'
+        },
+        warning: {
+            bg: 'linear-gradient(135deg, #ffc107 0%, #ff9800 100%)',
+            icon: '⚠️',
+            shadowColor: 'rgba(255, 193, 7, 0.4)'
+        },
+        info: {
+            bg: 'linear-gradient(135deg, #17a2b8 0%, #138496 100%)',
+            icon: 'ℹ️',
+            shadowColor: 'rgba(23, 162, 184, 0.4)'
+        }
+    };
+
+    const config = configs[tipo] || configs.info;
+
+    // Crear notificación
+    const notificacion = document.createElement('div');
+    notificacion.style.cssText = `
+        background: ${config.bg};
+        color: white;
+        padding: 1.2rem 1.8rem;
+        border-radius: 12px;
+        box-shadow: 0 8px 25px ${config.shadowColor};
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        min-width: 300px;
+        max-width: 450px;
+        font-weight: 600;
+        font-size: 1rem;
+        animation: slideInRight 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        cursor: pointer;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    `;
+
+    notificacion.innerHTML = `
+        <span style="font-size: 1.8rem; flex-shrink: 0;">${config.icon}</span>
+        <span style="flex: 1;">${mensaje}</span>
+        <button style="
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            transition: background 0.2s ease;
+        " onclick="this.parentElement.remove()">×</button>
+    `;
+
+    // Efecto hover
+    notificacion.addEventListener('mouseenter', () => {
+        notificacion.style.transform = 'translateX(-5px)';
+        notificacion.style.boxShadow = `0 12px 35px ${config.shadowColor}`;
+    });
+
+    notificacion.addEventListener('mouseleave', () => {
+        notificacion.style.transform = 'translateX(0)';
+        notificacion.style.boxShadow = `0 8px 25px ${config.shadowColor}`;
+    });
+
+    // Agregar al contenedor
+    container.appendChild(notificacion);
+
+    // Auto-eliminar después de 4 segundos
+    setTimeout(() => {
+        if (notificacion.parentElement) {
+            notificacion.style.animation = 'slideOutRight 0.4s ease-out';
+            setTimeout(() => notificacion.remove(), 400);
+        }
+    }, 4000);
+}
+
+// Agregar animaciones CSS para notificaciones
+if (!document.getElementById('notificaciones-styles')) {
+    const styleNotif = document.createElement('style');
+    styleNotif.id = 'notificaciones-styles';
+    styleNotif.textContent = `
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(400px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        
+        @keyframes slideOutRight {
+            from {
+                opacity: 1;
+                transform: translateX(0);
+            }
+            to {
+                opacity: 0;
+                transform: translateX(400px);
+            }
+        }
+    `;
+    document.head.appendChild(styleNotif);
+}
 
 // // ==========================================
 // // BOTÓN VOLVER - AL FINAL DEL ARCHIVO

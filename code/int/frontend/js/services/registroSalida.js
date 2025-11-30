@@ -3,7 +3,7 @@
 // Empata con la estructura de pages/RegistrarSalidaVehiculo.html
 // ============================================================
 
-import { mostrarAlerta, applyDateDefaults, toLocalDateStr, authFetch } from './utils.js';
+import { mostrarAlerta, applyDateDefaults, toLocalDateStr, authFetch } from '../modules/utils.js';
 
 const API_BASE = 'http://localhost:3000';
 let registrosActivos = [];
@@ -12,7 +12,7 @@ let servidorOk = true;
 
 document.addEventListener('DOMContentLoaded', () => {
   // Verificar sesión: si no hay token, redirigir a login de operario
-  const token = localStorage.getItem('token');
+  const token = sessionStorage.getItem('token');
   if (!token) {
     alert('Debe iniciar sesión para registrar salidas.');
     window.location.href = 'loginOperario.html';
@@ -178,7 +178,7 @@ async function confirmarSalida() {
     mostrarAlerta('Seleccione un vehículo para cobrar', 'warning');
     return;
   }
-  const token = localStorage.getItem('token');
+  const token = sessionStorage.getItem('token');
   if (!token) {
     mostrarAlerta('Debe iniciar sesión para registrar salida.', 'error');
     return;
@@ -211,6 +211,7 @@ async function confirmarSalida() {
     generarModalFactura(dataFactura);
     limpiarSeleccion();
     await cargarRegistrosActivos();
+    await actualizarIngresoHoy(); // Actualizar el ingreso del día después de cobrar
   } catch (e) {
     console.error(e);
     mostrarAlerta(e.message, 'error');
@@ -284,13 +285,16 @@ async function actualizarIngresoHoy(fechaInicio, fechaFin) {
   const fi = fechaInicio || hoy;
   const ff = fechaFin || hoy;
   try {
-    const res = await fetch(`${API_BASE}/api/registros/reporte/general?fechaInicio=${fi}&fechaFin=${ff}`);
+    const url = `${API_BASE}/api/registros/reporte/general?fechaInicio=${fi}&fechaFin=${ff}`;
+    const res = await fetch(url);
     const json = await res.json();
     if (json.success && json.resumen && byId('ingreso-hoy')) {
-      byId('ingreso-hoy').textContent = `S/ ${(Number(json.resumen.total_recaudado || 0)).toFixed(2)}`;
+      const totalRecaudado = Number(json.resumen.total_recaudado || 0);
+      byId('ingreso-hoy').textContent = `S/ ${totalRecaudado.toFixed(2)}`;
+      console.log(`✅ Ingreso actualizado: S/ ${totalRecaudado.toFixed(2)}`);
     }
-  } catch {
-    // ignore
+  } catch (e) {
+    console.error('Error actualizando ingreso:', e);
   }
 }
 
@@ -415,7 +419,9 @@ function generarModalFactura(data) {
         doc.text(linea, marginLeft, cursorY);
         cursorY += fontSize + 4;
       });
-      doc.save(`factura_${data.placa}_${Date.now()}.pdf`);
+      // Nombre de archivo con fecha formateada
+      const fechaFactura = new Date().toLocaleDateString('es-PE', { day: '2-digit', month: '2-digit', year: 'numeric' }).replace(/\//g, '-');
+      doc.save(`Factura_${data.placa}_(${fechaFactura}).pdf`);
     } catch (err) {
       console.error('Error generando PDF:', err);
       alert('No se pudo generar el PDF');

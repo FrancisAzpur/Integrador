@@ -17,6 +17,10 @@ class RegistroService {
         return await this.registroModel.getRegistrosActivos();
     }
 
+    async obtenerTodosLosRegistros() {
+        return await this.registroModel.getTodosLosRegistros();
+    }
+
     async diagnosticarRegistro(registroId) {
         return await this.registroModel.diagnosticarRegistro(registroId);
     }

@@ -67,10 +67,17 @@ class UsuarioService {
     }
 
     // ==========================================
-    // ELIMINAR USUARIO
+    // ELIMINAR USUARIO (SOFT DELETE)
     // ==========================================
     async eliminar(id) {
         return await this.usuarioModel.eliminar(id);
+    }
+
+    // ==========================================
+    // ELIMINAR USUARIO FÍSICAMENTE (HARD DELETE) 🔥
+    // ==========================================
+    async eliminarFisico(id) {
+        return await this.usuarioModel.eliminarFisico(id);
     }
 
     // ==========================================

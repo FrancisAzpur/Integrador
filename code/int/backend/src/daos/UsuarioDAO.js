@@ -84,15 +84,17 @@ class UsuarioDAO extends BaseDAO {
     async obtenerPorUsername(username) {
         const query = `
             SELECT 
-                id, 
-                username, 
-                password,
-                nombreCompleto, 
-                rolId,
-                activo,
-                fechaCreacion
-            FROM ${this.tabla} 
-            WHERE username = ?
+                u.id, 
+                u.username, 
+                u.password,
+                u.nombreCompleto, 
+                u.rolId,
+                r.nombreRol as nombreRol,
+                u.activo,
+                u.fechaCreacion
+            FROM ${this.tabla} u
+            INNER JOIN Roles r ON u.rolId = r.id
+            WHERE u.username = ?
         `;
         
         const resultados = await this.ejecutarQuery(query, [username]);
@@ -212,12 +214,55 @@ class UsuarioDAO extends BaseDAO {
     }
 
     // ==========================================
-    // ELIMINAR FÍSICAMENTE (NO RECOMENDADO)
+    // ELIMINAR LÓGICAMENTE (SOFT DELETE - DESACTIVAR)
     // ==========================================
     async eliminar(id) {
-        console.warn('⚠️ DAO: Eliminación física. Usar cambiarEstado() en su lugar');
-        const query = `DELETE FROM ${this.tabla} WHERE id = ?`;
+        console.log(`🗑️ DAO: Desactivando usuario ${id} (soft delete)`);
+        const query = `UPDATE ${this.tabla} SET activo = 0 WHERE id = ?`;
         return await this.ejecutarQuery(query, [id]);
+    }
+
+    // ==========================================
+    // ELIMINAR FÍSICAMENTE (HARD DELETE) 🔥
+    // ==========================================
+    async eliminarFisico(id) {
+        console.warn(`🔥 DAO: ELIMINACIÓN FÍSICA del usuario ${id} de la base de datos`);
+        
+        try {
+            // Paso 1: Actualizar registros relacionados (poner NULL en operarioEntradaId y operarioSalidaId)
+            console.log(`🔄 Actualizando registros relacionados del usuario ${id}...`);
+            
+            const updateEntrada = `UPDATE Registros SET operarioEntradaId = NULL WHERE operarioEntradaId = ?`;
+            const updateSalida = `UPDATE Registros SET operarioSalidaId = NULL WHERE operarioSalidaId = ?`;
+            const updateReportes = `UPDATE Reportes SET usuarioGeneradorId = NULL WHERE usuarioGeneradorId = ?`;
+            
+            await this.ejecutarQuery(updateEntrada, [id]);
+            await this.ejecutarQuery(updateSalida, [id]);
+            await this.ejecutarQuery(updateReportes, [id]);
+            
+            console.log(`✅ Registros relacionados actualizados`);
+            
+            // Paso 2: Eliminar tokens de sesión (RefreshTokens)
+            console.log(`🔑 Eliminando tokens de sesión del usuario ${id}...`);
+            const deleteTokens = `DELETE FROM RefreshTokens WHERE userId = ?`;
+            await this.ejecutarQuery(deleteTokens, [id]);
+            console.log(`✅ Tokens eliminados`);
+            
+            // Paso 3: Eliminar el usuario físicamente
+            const query = `DELETE FROM ${this.tabla} WHERE id = ?`;
+            const resultado = await this.ejecutarQuery(query, [id]);
+            
+            if (resultado.affectedRows === 0) {
+                throw new Error('Usuario no encontrado o ya eliminado');
+            }
+            
+            console.log(`✅ Usuario ${id} eliminado físicamente de la base de datos`);
+            return resultado;
+            
+        } catch (error) {
+            console.error(`❌ Error al eliminar físicamente usuario ${id}:`, error);
+            throw new Error(`No se pudo eliminar el usuario: ${error.message}`);
+        }
     }
 }
 

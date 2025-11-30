@@ -3,7 +3,7 @@
 // frontend/assets/js/loginAdministrador.js
 // ============================================================
 
-import { mostrarAlerta } from './utils.js';
+import { mostrarAlerta } from '../modules/utils.js';
 
 const API_BASE_URL = 'http://localhost:3000/api';
 console.log('🔄 loginAdministrador.js cargado');
@@ -81,11 +81,12 @@ document.addEventListener('DOMContentLoaded', function () {
                 console.log('📦 Datos recibidos:', data);
 
                 if (data.success) {
-                    localStorage.setItem('token', data.token);
+                    // ✅ Usar sessionStorage en lugar de localStorage
+                    sessionStorage.setItem('token', data.token);
                     if (data.refreshToken) {
-                        localStorage.setItem('refreshToken', data.refreshToken);
+                        sessionStorage.setItem('refreshToken', data.refreshToken);
                     }
-                    localStorage.setItem('usuarioData', JSON.stringify(data.usuario));
+                    sessionStorage.setItem('usuarioData', JSON.stringify(data.usuario));
 
                     mostrarAlerta('¡Acceso concedido! Redirigiendo...', 'success');
 
@@ -109,8 +110,8 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     // Verificar sesión existente
-    const token = localStorage.getItem('token');
-    const usuarioData = localStorage.getItem('usuarioData');
+    const token = sessionStorage.getItem('token');
+    const usuarioData = sessionStorage.getItem('usuarioData');
 
     if (token && usuarioData) {
         try {
@@ -126,8 +127,8 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // Auto refresh si falta < 10 minutos
     setInterval(async () => {
-        const tokenActual = localStorage.getItem('token');
-        const refresh = localStorage.getItem('refreshToken');
+        const tokenActual = sessionStorage.getItem('token');
+        const refresh = sessionStorage.getItem('refreshToken');
         if (!tokenActual || !refresh) return;
         try {
             const payloadBase64 = tokenActual.split('.')[1];
@@ -145,8 +146,8 @@ document.addEventListener('DOMContentLoaded', function () {
                 });
                 const d = await r.json();
                 if (d.success && d.token) {
-                    localStorage.setItem('token', d.token);
-                    if (d.refreshToken) localStorage.setItem('refreshToken', d.refreshToken);
+                    sessionStorage.setItem('token', d.token);
+                    if (d.refreshToken) sessionStorage.setItem('refreshToken', d.refreshToken);
                     console.log('✅ Token access refrescado');
                 } else if (!d.success) {
                     console.warn('⚠️ Falló refresh, se mantendrá el actual');

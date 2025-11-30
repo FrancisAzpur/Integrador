@@ -9,7 +9,7 @@
 <body>
     <div class="myheader">
         <div class="mycontainer">
-            <h1>🗄️ Mostrando Base de Datos</h1>
+            <h1>Mostrando Base de Datos</h1>
             <p>Sistema de Gestión de Estacionamiento</p>
         </div>
     </div>
@@ -18,20 +18,46 @@
         <!-- Navegación -->
         <div class="view-navigation">
             <button id="btn-operarios" class="view-btn active" onclick="cambiarVista('operarios')">
-                👥 Operarios
+            Usuario
             </button>
             <button id="btn-clientes" class="view-btn" onclick="cambiarVista('clientes')">
-                🧑‍💼 Clientes
+            Clientes
             </button>
             <button id="btn-vehiculos" class="view-btn" onclick="cambiarVista('vehiculos')">
-                🚗 Vehículos
-            </button>
-            <button id="btn-registros" class="view-btn" onclick="cambiarVista('registros')">
-                📋 Registros
+            Vehículos
             </button>
             <button id="btn-espacios" class="view-btn" onclick="cambiarVista('espacios')">
-                🅿️ Espacios
+            Espacios
             </button>
+            <button id="btn-gestion-registros" class="view-btn" onclick="cambiarVista('gestion-registros')" style="background: linear-gradient(135deg, #ff6b6b, #ee5a5a);">
+            📋 Gestión Registros
+            </button>
+        </div>
+
+        <!-- Filtros para Gestión de Registros (oculto por defecto) -->
+        <div id="filtros-gestion-registros" style="display: none; margin-bottom: 20px; padding: 15px; background: #f8f9fa; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+            <h4 style="margin-bottom: 15px; color: #333;">🔍 Filtros de Registros</h4>
+            <div style="display: flex; gap: 15px; align-items: center; flex-wrap: wrap;">
+                <div>
+                    <label style="font-weight: 600; color: #555;">Estado del Registro:</label>
+                    <select id="filtro-registro-estado" onchange="filtrarRegistrosPorEstado()" style="padding: 8px 15px; border-radius: 5px; border: 1px solid #ddd; min-width: 150px;">
+                        <option value="todos">📊 Todos</option>
+                        <option value="activo" selected>✅ Activos</option>
+                        <option value="inactivo">🗑️ Inactivos</option>
+                    </select>
+                </div>
+                <div id="estadisticas-registros" style="display: flex; gap: 10px;">
+                    <span class="badge-stat" style="background: #28a745; color: white; padding: 5px 12px; border-radius: 20px; font-size: 0.9em;">
+                        ✅ Activos: <strong id="count-activos">0</strong>
+                    </span>
+                    <span class="badge-stat" style="background: #dc3545; color: white; padding: 5px 12px; border-radius: 20px; font-size: 0.9em;">
+                        🗑️ Inactivos: <strong id="count-inactivos">0</strong>
+                    </span>
+                    <span class="badge-stat" style="background: #6c757d; color: white; padding: 5px 12px; border-radius: 20px; font-size: 0.9em;">
+                        📊 Total: <strong id="count-total">0</strong>
+                    </span>
+                </div>
+            </div>
         </div>
 
         <!-- Tabla de datos -->
@@ -115,6 +141,48 @@
         </div>
     </div>
 
-    <script src="../js/mostrarBD.js"></script>
+    <!-- Modal de Confirmación Elegante -->
+    <div id="modal-confirmar-accion" class="modal-overlay">
+        <div class="modal-container">
+            <div class="modal-header" id="header-confirmar-accion">
+                <h2 id="titulo-confirmar-accion">⚠️ Confirmar Acción</h2>
+                <button class="modal-close" onclick="cerrarModalConfirmar()">×</button>
+            </div>
+            
+            <div class="modal-body" style="text-align: center;">
+                <div id="icono-confirmar-accion" style="font-size: 3rem; margin-bottom: 15px;">⚠️</div>
+                <p id="mensaje-confirmar-accion" style="font-size: 1.1rem; margin-bottom: 15px;">¿Está seguro que desea realizar esta acción?</p>
+                <div id="detalles-confirmar-accion" class="modal-info">
+                    <!-- Detalles dinámicos -->
+                </div>
+            </div>
+            
+            <div class="modal-footer">
+                <button class="btn-cancel" onclick="cerrarModalConfirmar()">❌ Cancelar</button>
+                <button class="btn-save" id="btn-ejecutar-accion" onclick="ejecutarAccionModal()">✅ Confirmar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Alerta/Notificación -->
+    <div id="modal-alerta" class="modal-overlay">
+        <div class="modal-container">
+            <div class="modal-header" id="header-alerta">
+                <h2 id="titulo-alerta">ℹ️ Información</h2>
+                <button class="modal-close" onclick="cerrarModalAlertaUI()">×</button>
+            </div>
+            
+            <div class="modal-body" style="text-align: center;">
+                <div id="icono-alerta" style="font-size: 3rem; margin-bottom: 15px;">ℹ️</div>
+                <p id="mensaje-alerta" style="font-size: 1.1rem;">Mensaje de información</p>
+            </div>
+            
+            <div class="modal-footer" style="justify-content: center;">
+                <button class="btn-save" onclick="cerrarModalAlertaUI()">✓ Aceptar</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/pages/mostrarBD.js?v=3"></script>
 </body>
 </html>

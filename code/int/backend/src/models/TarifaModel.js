@@ -257,18 +257,38 @@ class TarifaModel {
             const salida = new Date(horaSalida);
             const tiempoMs = salida - entrada;
 
-            // Calcular horas (redondeando hacia arriba)
-            const horas = Math.ceil(tiempoMs / (1000 * 60 * 60));
+            // Validar que la salida sea posterior a la entrada
+            if (tiempoMs < 0) {
+                throw new Error('La hora de salida no puede ser anterior a la hora de entrada');
+            }
 
-            // Calcular costo
-            const costo = horas * tarifa.tarifaPorHora;
+            // Calcular tiempo exacto en horas (con decimales para precisión)
+            const tiempoEnHoras = tiempoMs / (1000 * 60 * 60);
+            
+            // Desglosar el tiempo en horas, minutos y segundos para logging
+            const horas = Math.floor(tiempoMs / (1000 * 60 * 60));
+            const minutos = Math.floor((tiempoMs % (1000 * 60 * 60)) / (1000 * 60));
+            const segundos = Math.floor((tiempoMs % (1000 * 60)) / 1000);
 
-            console.log(`✅ TarifaModel: ${horas} hora(s) × S/. ${tarifa.tarifaPorHora} = S/. ${costo.toFixed(2)}`);
+            // Calcular costo proporcional al tiempo exacto
+            // Si estuvo 1 minuto, se cobra: (1/60) * tarifaPorHora
+            // Si estuvo 30 minutos, se cobra: (30/60) * tarifaPorHora = 0.5 * tarifaPorHora
+            const costo = tiempoEnHoras * tarifa.tarifaPorHora;
+
+            // Asegurar un mínimo de 2 decimales y redondear correctamente
+            const costoFinal = Math.round(costo * 100) / 100;
+
+            console.log(`📊 TarifaModel: Tiempo = ${horas}h ${minutos}m ${segundos}s (${tiempoEnHoras.toFixed(4)} horas)`);
+            console.log(`💵 TarifaModel: Cálculo = ${tiempoEnHoras.toFixed(4)}h × S/. ${tarifa.tarifaPorHora} = S/. ${costoFinal.toFixed(2)}`);
 
             return {
-                horas,
+                horas: tiempoEnHoras,
+                horasEnteras: horas,
+                minutos: minutos,
+                segundos: segundos,
+                tiempoTotal: `${horas}h ${minutos}m ${segundos}s`,
                 montoPorHora: tarifa.tarifaPorHora,
-                costoTotal: parseFloat(costo.toFixed(2)),
+                costoTotal: costoFinal,
                 entrada: entrada.toISOString(),
                 salida: salida.toISOString()
             };

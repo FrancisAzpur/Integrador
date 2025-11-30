@@ -15,10 +15,9 @@ console.log('🛣️ Configurando rutas de usuarios...');
 // RUTAS PROTEGIDAS CON AUTENTICACIÓN
 // ==========================================
 
-// GET /api/usuarios - Obtener todos los usuarios (solo admin)
+// GET /api/usuarios - Obtener todos los usuarios (solo autenticado)
 router.get('/', 
     authMiddleware,           // 1. Verificar JWT
-    roleMiddleware(1),        // 2. Verificar que sea Admin (rolId=1)
     usuarioController.obtenerUsuarios
 );
 
@@ -31,21 +30,48 @@ router.get('/:id',
 // POST /api/usuarios - Crear nuevo usuario (solo admin)
 router.post('/', 
     authMiddleware, 
-    roleMiddleware(1),        // Solo Admin puede crear usuarios
+    roleMiddleware(['Administrador']),        // Solo Admin puede crear usuarios
     usuarioController.crearUsuario
+);
+
+// POST /api/usuarios/validar-password - Validar contraseña (autenticado)
+// ⚠️ IMPORTANTE: Esta ruta DEBE estar ANTES de las rutas con parámetros /:id
+router.post('/validar-password', 
+    authMiddleware,           // Solo necesita estar autenticado
+    usuarioController.validarPassword
+);
+
+// GET /api/usuarios/:id - Obtener usuario por ID (autenticado)
+router.get('/:id', 
+    authMiddleware,           // Solo necesita estar autenticado
+    usuarioController.obtenerUsuarioPorId
+);
+
+// GET /api/usuarios/:id - Obtener usuario por ID (autenticado)
+router.get('/:id', 
+    authMiddleware,           // Solo necesita estar autenticado
+    usuarioController.obtenerUsuarioPorId
 );
 
 // PUT /api/usuarios/:id - Actualizar usuario (solo admin)
 router.put('/:id', 
     authMiddleware, 
-    roleMiddleware(1),        // Solo Admin puede actualizar
+    roleMiddleware(['Administrador']),        // Solo Admin puede actualizar
     usuarioController.actualizarUsuario
 );
 
-// DELETE /api/usuarios/:id - Eliminar usuario (solo admin)
+// ⚠️ IMPORTANTE: Rutas específicas ANTES de rutas genéricas
+// DELETE /api/usuarios/:id/eliminar-fisico - Eliminar físicamente usuario (hard delete - solo admin)
+router.delete('/:id/eliminar-fisico', 
+    authMiddleware, 
+    roleMiddleware(['Administrador']),        // Solo Admin puede eliminar físicamente
+    usuarioController.eliminarUsuarioFisico
+);
+
+// DELETE /api/usuarios/:id - Desactivar usuario (soft delete - solo admin)
 router.delete('/:id', 
     authMiddleware, 
-    roleMiddleware(1),        // Solo Admin puede eliminar
+    roleMiddleware(['Administrador']),        // Solo Admin puede eliminar
     usuarioController.eliminarUsuario
 );
 

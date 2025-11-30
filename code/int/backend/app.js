@@ -1,5 +1,4 @@
 const express = require('express');
-const cors = require('cors');
 const cookieParser = require('cookie-parser');
 require('dotenv').config();
 
@@ -12,6 +11,13 @@ require('dotenv').config();
 // =============================================
 const db = require('./src/config/database'); // ← AQUÍ ESTÁ EL SINGLETON
 
+// =============================================
+// IMPORTAR MIDDLEWARE PERSONALIZADOS
+// =============================================
+const { corsMiddleware, handlePreflight } = require('./src/middleware/corsMiddleware');
+const { requestLogger } = require('./src/middleware/loggingMiddleware');
+const { errorHandler, notFoundHandler } = require('./src/middleware/errorHandlerMiddleware');
+
 // Importar rutas
 const authRoutes = require('./src/routes/authRoutes');
 const registroRoutes = require('./src/routes/registroRoutes');
@@ -21,6 +27,7 @@ const clienteRoutes = require('./src/routes/clienteRoutes');
 const espacioRoutes = require('./src/routes/espacioRoutes');
 const usuarioRoutes = require('./src/routes/usuariosRoutes');
 const tarifaRoutes = require('./src/routes/tarifaRoutes');
+const reporteRoutes = require('./src/routes/reporteRoutes');
 
 
 
@@ -28,31 +35,22 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 
 // =============================================
-// MIDDLEWARES 
-// 
+// MIDDLEWARES GLOBALES
 // =============================================
-// Configuración de CORS
-app.use(cors({
-    origin: '*', // Permitir cualquier origen en desarrollo
-    credentials: true,
-    methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Authorization']
-}));
+
+// 1. CORS - Configuración centralizada por entorno
+app.use(corsMiddleware);
+app.use(handlePreflight);
+
+// 2. Body parsers
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
-app.use(cookieParser()); // Para leer cookies (refresh token)
 
+// 3. Cookies parser (para refresh tokens)
+app.use(cookieParser());
 
-// Logger middleware
-app.use((req, res, next) => {
-    console.log(`${new Date().toISOString()} - ${req.method} ${req.path}`);
-    next();
-});
-// Logging middleware
-app.use((req, res, next) => {
-    console.log(`📥 ${req.method} ${req.path}`);
-    next();
-});
+// 4. Logger - Registra todas las peticiones HTTP
+app.use(requestLogger);
 
 // =============================================
 // RUTAS DE LA API
@@ -69,6 +67,7 @@ app.use('/api/clientes', clienteRoutes);
 app.use('/api/espacios', espacioRoutes);
 app.use('/api/usuarios', usuarioRoutes);
 app.use('/api/tarifas', tarifaRoutes);
+app.use('/api/reportes', reporteRoutes);
 // =============================================
 // RUTAS BÁSICAS DEL SISTEMA
 // =============================================
@@ -106,24 +105,11 @@ app.get('/health', async (req, res) => {
 // MANEJO DE ERRORES
 // =============================================
 
-// Manejo de errores 404
-app.use('*', (req, res) => {
-    res.status(404).json({
-        success: false,
-        message: 'Ruta no encontrada',
-        path: req.originalUrl
-    });
-});
+// 1. Ruta no encontrada (404)
+app.use(notFoundHandler);
 
-// Manejo de errores global
-app.use((error, req, res, next) => {
-    console.error('❌ Error global:', error);
-    res.status(500).json({
-        success: false,
-        message: 'Error interno del servidor',
-        error: process.env.NODE_ENV === 'development' ? error.message : 'Contacte al administrador'
-    });
-});
+// 2. Error handler centralizado
+app.use(errorHandler);
 
 // =============================================
 // INICIO DEL SERVIDOR

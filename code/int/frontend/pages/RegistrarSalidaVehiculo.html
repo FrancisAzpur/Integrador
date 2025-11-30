@@ -103,7 +103,7 @@
                 <div class="form-section mb-4">
                     <h4 class="section-subtitle"><i class="fas fa-search me-2"></i>Buscar Vehículo</h4>
                     <div class="row">
-                        <div class="col-md-8">
+                        <div class="col-md-12">
                             <div class="input-group">
                                 <span class="input-group-text"><i class="fas fa-id-card-alt"></i></span>
                                 <input type="text" class="form-control text-uppercase" id="placa-busqueda" 
@@ -114,11 +114,6 @@
                                 </button>
                             </div>
                             <div class="form-text">Ingrese la placa del vehículo (3 letras + 3 números)</div>
-                        </div>
-                        <div class="col-md-4">
-                            <button class="btn btn-outline-secondary w-100" id="btn-escanner">
-                                <i class="fas fa-camera me-2"></i>Escanear Placa
-                            </button>
                         </div>
                     </div>
                 </div>
@@ -296,20 +291,9 @@
                     <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-3 gap-2">
                         <h4 class="section-subtitle mb-0"><i class="fas fa-list me-2"></i>Vehículos Estacionados</h4>
                         <div class="d-flex flex-wrap align-items-center gap-2">
-                            <div class="input-group input-group-sm" style="width: auto; min-width: 260px;">
-                                <span class="input-group-text">Desde</span>
-                                <input type="date" id="filtro-inicio" class="form-control" data-autonow="true" data-limit="no-past">
-                            </div>
-                            <div class="input-group input-group-sm" style="width: auto; min-width: 260px;">
-                                <span class="input-group-text">Hasta</span>
-                                <input type="date" id="filtro-fin" class="form-control" data-autonow="true" data-limit="no-past">
-                            </div>
-                            <button class="btn btn-sm btn-outline-secondary" id="btn-hoy">
-                                <i class="fas fa-calendar-day me-1"></i>Hoy
-                            </button>
-                            <button class="btn btn-sm btn-primary" id="btn-filtrar">
-                                <i class="fas fa-filter me-1"></i>Aplicar
-                            </button>
+                            <a href="historialClientes.html" class="btn btn-sm btn-info text-white">
+                                <i class="fas fa-history me-1"></i>Historial de Clientes
+                            </a>
                             <button class="btn btn-sm btn-outline-primary" id="refresh-table">
                                 <i class="fas fa-sync-alt me-1"></i>Actualizar
                             </button>
@@ -373,7 +357,7 @@
     <!-- Bibliotecas para exportar a PDF -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-    <script type="module" src="../js/registroSalida.js"></script>
+    <script type="module" src="../js/services/registroSalida.js"></script>
 </body>
 
 </html>
