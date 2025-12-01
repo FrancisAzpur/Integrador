@@ -28,6 +28,7 @@ const espacioRoutes = require('./src/routes/espacioRoutes');
 const usuarioRoutes = require('./src/routes/usuariosRoutes');
 const tarifaRoutes = require('./src/routes/tarifaRoutes');
 const reporteRoutes = require('./src/routes/reporteRoutes');
+const { ensureRegistroEstadoColumn } = require('./src/utils/schemaUtils');
 
 
 
@@ -132,6 +133,18 @@ app.listen(PORT, async () => {
         console.log('✅ Sistema listo para recibir peticiones');
     } else {
         console.log('⚠️  Sistema iniciado pero sin conexión a BD');
+    }
+
+    console.log('🧱 Verificando integridad de columnas requeridas...');
+    try {
+        const { created } = await ensureRegistroEstadoColumn();
+        if (created) {
+            console.log('🟢 Columna registro_estado creada automáticamente');
+        } else {
+            console.log('🟢 Columna registro_estado ya existe');
+        }
+    } catch (schemaError) {
+        console.error('⚠️ No se pudo validar registro_estado:', schemaError.message);
     }
     console.log('='.repeat(60));
 });

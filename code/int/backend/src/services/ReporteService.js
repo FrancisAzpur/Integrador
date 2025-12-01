@@ -476,8 +476,10 @@ class ReporteService {
             registros.forEach(reg => {
                 const monto = parseFloat(reg.montoTotal);
                 if (monto > maxIngreso) maxIngreso = monto;
-                if (monto < minIngreso) minIngreso = monto;
+                if (monto > 0 && monto < minIngreso) minIngreso = monto;
             });
+
+            if (minIngreso === Infinity) minIngreso = 0;
             
             console.log(`💰 Máximo ingreso individual: S/ ${maxIngreso.toFixed(2)}`);
             console.log(`💰 Mínimo ingreso individual: S/ ${minIngreso.toFixed(2)}`);
@@ -530,13 +532,13 @@ class ReporteService {
             console.log(`📅 Día con menor ingreso: ${minDia} - S/ ${minDiaIngreso.toFixed(2)}`);
 
             // ============================================
-            // AGRUPAR POR OPERARIO Y CONTAR REGISTROS
+            // AGRUPAR POR OPERARIO Y CONTAR REGISTROS (SOLO ENTRADAS)
             // ============================================
             const operariosStats = {};
             
             registros.forEach(reg => {
                 const operario = reg.operarioNombre || 'Sin Operario';
-                const monto = parseFloat(reg.montoTotal);
+                const monto = parseFloat(reg.montoTotal || 0);
                 
                 if (!operariosStats[operario]) {
                     operariosStats[operario] = {
@@ -713,6 +715,22 @@ class ReporteService {
             `;
             
             const registros = await this.db.query(sql, params);
+
+            // Obtener usuarios eliminados (inactivos)
+            const sqlUsuarios = `
+                SELECT 
+                    u.id,
+                    u.username,
+                    u.nombreCompleto,
+                    u.rolId,
+                    r.nombreRol as rol,
+                    u.fechaCreacion,
+                    u.activo
+                FROM Usuarios u
+                LEFT JOIN Roles r ON u.rolId = r.id
+                WHERE u.activo = 0
+            `;
+            const usuariosEliminados = await this.db.query(sqlUsuarios);
             
             // Calcular estadísticas
             const totalEliminados = registros.length;
@@ -761,7 +779,8 @@ class ReporteService {
                 },
                 graficos: { porOperario, porTipoVehiculo },
                 kpisCalculados,
-                registros: registrosFormateados
+                registros: registrosFormateados,
+                usuariosEliminados // ✅ Nuevo campo
             };
         } catch (error) {
             console.error('❌ Error al generar reporte de registros eliminados:', error);
@@ -808,6 +827,28 @@ class ReporteService {
         const totalIngresos = registros.reduce((sum, r) => sum + (parseFloat(r.montoTotal) || 0), 0);
         const cantidadRegistros = registros.length;
 
+        // ✅ Calcular Estadía Promedio (en minutos)
+        let totalMinutosEstadia = 0;
+        let registrosConSalida = 0;
+        
+        registros.forEach(r => {
+            if (r.horaEntrada) {
+                const entrada = new Date(r.horaEntrada);
+                // Si tiene salida, usarla. Si no, usar ahora (para cálculo en curso) o ignorar.
+                // Generalmente para estadísticas se usa lo completado o el tiempo transcurrido hasta ahora.
+                const salida = r.horaSalida ? new Date(r.horaSalida) : new Date();
+                const diffMs = salida - entrada;
+                const diffMins = Math.floor(diffMs / 60000);
+                
+                if (diffMins >= 0) {
+                    totalMinutosEstadia += diffMins;
+                    registrosConSalida++;
+                }
+            }
+        });
+        
+        const promedioEstadiaMinutos = registrosConSalida > 0 ? Math.floor(totalMinutosEstadia / registrosConSalida) : 0;
+
         const kpisCalculados = [
             { id: 'espacios-disponibles', label: 'Espacios Disponibles', valor: espaciosDisponibles, icono: 'fa-parking', clase: 'total' },
             { id: 'espacios-ocupados', label: 'Espacios Ocupados', valor: espaciosOcupados, icono: 'fa-car', clase: 'ingresos' },
@@ -823,12 +864,13 @@ class ReporteService {
                 tasaOcupacion, 
                 totalIngresos, 
                 cantidadRegistros,
+                promedioEstadiaMinutos, // ✅ Agregado para el reporte PDF
                 utilidadPorEspacio,
-                porTipoVehiculo  // ✅ Incluir desglose por tipo
+                porTipoVehiculo
             },
             graficos: { utilidadPorEspacio, porTipoVehiculo },
             kpisCalculados,
-            registros  // ✅ Incluir registros individuales
+            registros
         };
     }
 

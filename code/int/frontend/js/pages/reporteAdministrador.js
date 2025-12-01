@@ -8,6 +8,7 @@ if (typeof API_BASE_URL === 'undefined') {
 }
 window.API_BASE_URL = API_BASE_URL;
 let datosReporteGlobal = null;
+let datosReporteProcesados = null; // Buffer con los datos ya interpretados para reutilizar en exportaciones
 let chartInstances = {}; // Para almacenar instancias de gráficos
 let tipoReporteActual = null; // Para rastrear el tipo de reporte seleccionado
 
@@ -213,6 +214,9 @@ function cambiarTipoReporte() {
 async function generarReporte() {
     try {
         mostrarSpinner(true);
+
+        // Reiniciar buffer de datos procesados para evitar fugas entre reportes
+        datosReporteProcesados = null;
 
         // Validar que se haya seleccionado un tipo de reporte
         if (!tipoReporteActual) {
@@ -442,6 +446,13 @@ function mostrarResultadosReporte(datos, moduloReporte) {
             mostrarNotificacionElegante('❌ Error al procesar datos del reporte', 'error');
             return;
         }
+
+        // Guardar una copia reutilizable para exportaciones (sin mutar el original)
+        datosReporteProcesados = {
+            ...datosProcesados,
+            tipoReporte: datosReporteGlobal?.tipoReporte || tipoReporteActual,
+            fuenteRaw: datosReporte
+        };
         
         // Mostrar KPIs dinámicos (solo si no es reporte de registros eliminados)
         if (datosProcesados.kpisCalculados && !esReporteRegistrosEliminados) {
@@ -848,14 +859,41 @@ function calcularKPIsAvanzados(datos, resumen) {
     const ingresoDiarioPromedio = (resumen.total_recaudado || 0) / diasUnicos;
     document.getElementById('kpi-ingreso-diario').textContent = `S/ ${ingresoDiarioPromedio.toFixed(2)}`;
 
-    // 5. PROMEDIO MENSUAL DE VEHÍCULOS
-    // Calculamos cuántos vehículos por mes basado en el período
+    // 5. PROMEDIO DIARIO DE VEHÍCULOS (Antes Promedio Mensual)
+    // Calculamos cuántos vehículos por día basado en el período
     const fechaInicio = new Date(document.getElementById('periodo-inicio').value);
     const fechaFin = new Date(document.getElementById('periodo-fin').value);
-    const diasPeriodo = Math.ceil((fechaFin - fechaInicio) / (1000 * 60 * 60 * 24)) + 1;
-    const mesesPeriodo = diasPeriodo / 30.44; // Promedio de días por mes
-    const promedioMensualVehiculos = Math.round(datos.length / (mesesPeriodo || 1));
-    document.getElementById('kpi-promedio-mensual').textContent = promedioMensualVehiculos;
+    const diasPeriodo = Math.max(1, Math.ceil((fechaFin - fechaInicio) / (1000 * 60 * 60 * 24)) + 1);
+    
+    // Redondear hacia arriba para mostrar al menos 1 si hay vehículos (solicitud de usuario)
+    const promedioDiarioVehiculos = Math.ceil(datos.length / diasPeriodo);
+    
+    const kpiPromedioElement = document.getElementById('kpi-promedio-mensual');
+    if (kpiPromedioElement) {
+        kpiPromedioElement.textContent = `${promedioDiarioVehiculos} / día`;
+        
+        // Intentar actualizar el título de la tarjeta si es accesible
+        // Asumimos estructura: .card-body > h5.card-title (Label) ... .kpi-value (Value)
+        // O similar. Buscaremos un elemento hermano anterior que parezca un título
+        let parent = kpiPromedioElement.parentElement;
+        while (parent && !parent.classList.contains('card-body') && !parent.classList.contains('kpi-card')) {
+            parent = parent.parentElement;
+        }
+        
+        if (parent) {
+            // Buscar cualquier elemento que contenga "MENSUAL"
+            const labels = parent.querySelectorAll('h5, .card-title, .kpi-label, span, div');
+            labels.forEach(el => {
+                if (el.textContent.includes('MENSUAL') || el.textContent.includes('Mensual')) {
+                    el.textContent = el.textContent.replace('MENSUAL', 'DIARIO').replace('Mensual', 'Diario');
+                }
+                // También actualizar subtítulo si existe "por mes"
+                if (el.textContent.includes('por mes')) {
+                    el.textContent = el.textContent.replace('por mes', 'por día');
+                }
+            });
+        }
+    }
 }
 
 // ==========================================
@@ -1117,6 +1155,26 @@ function mostrarTabla(datos) {
         const fecha = registro.horaEntrada ? new Date(registro.horaEntrada).toLocaleDateString('es-PE') : '-';
         const horaEntrada = registro.horaEntrada ? new Date(registro.horaEntrada).toLocaleTimeString('es-PE', {hour: '2-digit', minute: '2-digit'}) : '-';
         const horaSalida = registro.horaSalida ? new Date(registro.horaSalida).toLocaleTimeString('es-PE', {hour: '2-digit', minute: '2-digit'}) : '-';
+        
+        // Detectar si el vehículo cruzó de mes (entró en un mes y salió en otro)
+        let cruzaMesIndicador = '';
+        if (registro.cruzaMes === 1 || registro.cruzaMes === true) {
+            const fechaSalida = new Date(registro.horaSalida).toLocaleDateString('es-PE');
+            cruzaMesIndicador = `<span class="badge bg-warning text-dark ms-1" title="Este vehículo salió en otro mes (${fechaSalida})" style="font-size: 0.65rem; cursor: help;">
+                <i class="fas fa-calendar-alt"></i> Salió: ${fechaSalida}
+            </span>`;
+        } else if (registro.horaEntrada && registro.horaSalida) {
+            // Verificar manualmente si cruza mes
+            const entradaDate = new Date(registro.horaEntrada);
+            const salidaDate = new Date(registro.horaSalida);
+            if (entradaDate.getMonth() !== salidaDate.getMonth() || entradaDate.getFullYear() !== salidaDate.getFullYear()) {
+                const fechaSalida = salidaDate.toLocaleDateString('es-PE');
+                cruzaMesIndicador = `<span class="badge bg-warning text-dark ms-1" title="Este vehículo salió en otro mes (${fechaSalida})" style="font-size: 0.65rem; cursor: help;">
+                    <i class="fas fa-calendar-alt"></i> Salió: ${fechaSalida}
+                </span>`;
+            }
+        }
+        
         const estadoBadge = registro.estado === 'Pagado' 
             ? '<span class="badge-estado badge-pagado">Pagado</span>'
             : '<span class="badge-estado badge-estacionado">Estacionado</span>';
@@ -1138,7 +1196,11 @@ function mostrarTabla(datos) {
         const tipoVehiculo = registro.tipoVehiculo || registro.tipo_vehiculo || '-';
         
         // Obtener espacio
-        const espacio = registro.codigoEspacio || registro.espacio || '-';
+        const espacio = registro.codigoEspacio || registro.espacio || registro.espacioNumero || registro.numeroEspacio || '-';
+
+        // Normalizar importes numéricos antes de aplicar toFixed
+        const tarifaValue = Number(registro.tarifa ?? registro.tarifaPorHora ?? registro.tarifaHora ?? 0) || 0;
+        const montoValue = Number(registro.montoTotal ?? registro.total ?? registro.monto ?? 0) || 0;
 
         return `
             <tr>
@@ -1150,10 +1212,10 @@ function mostrarTabla(datos) {
                 <td>${tipoVehiculo}</td>
                 <td>${espacio}</td>
                 <td>${horaEntrada}</td>
-                <td>${horaSalida}</td>
+                <td>${horaSalida}${cruzaMesIndicador}</td>
                 <td>${registro.tiempo_formateado || '-'}</td>
-                <td>S/ ${(registro.tarifa || 0).toFixed(2)}</td>
-                <td><strong>S/ ${(registro.montoTotal || registro.total || 0).toFixed(2)}</strong></td>
+                <td>S/ ${tarifaValue.toFixed(2)}</td>
+                <td><strong>S/ ${montoValue.toFixed(2)}</strong></td>
                 <td>${estadoBadge}</td>
                 <td><small>${registro.operarioEntrada || registro.operario_entrada || '-'}</small></td>
                 <td><small>${registro.operarioSalida || registro.operario_salida || '-'}</small></td>
@@ -1863,6 +1925,371 @@ function generarPDFPorFechas(doc, datos, logoBase64) {
 }
 
 // ==========================================
+// GENERAR PDF ESPECIALIZADO PARA INDICADORES ESTADÍSTICOS
+// ==========================================
+function generarPDFIndicadoresEstadisticos(doc, datos, logoBase64) {
+    console.log('📄 Generando PDF de Indicadores Estadísticos...');
+
+    const resumen = datos.resumen || datos.data?.resumen || {};
+    const registros = Array.isArray(datos.registros)
+        ? datos.registros
+        : Array.isArray(datos.data?.registros)
+            ? datos.data.registros
+            : Array.isArray(datos.data)
+                ? datos.data
+                : [];
+
+    const fechaInicio = document.getElementById('periodo-inicio')?.value || '';
+    const fechaFin = document.getElementById('periodo-fin')?.value || '';
+    const fechaActual = new Date();
+
+    const formatSoles = (valor) => `S/ ${(Number(valor) || 0).toFixed(2)}`;
+    const formatEntero = (valor) => Number(valor || 0).toLocaleString('es-PE');
+    const formatMinutos = (valor) => `${Math.round(Number(valor) || 0)} min`;
+
+    const totalIngresos = Number(resumen.totalIngresos ?? resumen.total_recaudado ?? 0);
+    const promedioMensual = Number(resumen.promedioMensual ?? resumen.promedioMensualVehiculos ?? 0);
+    const promedioIngresoDiario = Number(resumen.promedioIngresoDiario ?? 0);
+    const promedioEstadia = Number(resumen.promedioEstadiaMinutos ?? resumen.promedioEstadia ?? 0);
+    const tasaOcupacion = Number(resumen.tasaOcupacion ?? resumen.tasa_ocupacion ?? 0);
+    const totalRegistros = Number(resumen.cantidadRegistros ?? registros.length ?? 0);
+
+    const paleta = [
+        { fondo: [232, 244, 253], borde: [33, 150, 243] },
+        { fondo: [232, 248, 245], borde: [15, 118, 110] },
+        { fondo: [252, 244, 235], borde: [230, 126, 34] },
+        { fondo: [243, 232, 252], borde: [142, 68, 173] },
+        { fondo: [240, 248, 255], borde: [32, 99, 155] }
+    ];
+
+    // Recalcular promedio diario de vehículos para el PDF
+    const fInicio = new Date(fechaInicio);
+    const fFin = new Date(fechaFin);
+    const diasPeriodo = Math.max(1, Math.ceil((fFin - fInicio) / (1000 * 60 * 60 * 24)) + 1);
+    // Redondear hacia arriba para mostrar al menos 1 si hay vehículos (solicitud de usuario)
+    const promedioDiarioVehiculos = Math.ceil(totalRegistros / diasPeriodo);
+
+    const cards = [
+        {
+            titulo: 'Promedio diario de vehículos',
+            valor: `${promedioDiarioVehiculos} / día`,
+            detalle: 'Vehículos finalizados por día',
+            colores: paleta[0]
+        },
+        {
+            titulo: 'Promedio de ingresos diarios',
+            valor: formatSoles(promedioIngresoDiario),
+            detalle: 'Ingresos calculados por día',
+            colores: paleta[1]
+        },
+        {
+            titulo: 'Promedio de estadía',
+            valor: formatMinutos(promedioEstadia),
+            detalle: 'Minutos promedio por vehículo',
+            colores: paleta[2]
+        },
+        {
+            titulo: 'Tasa de ocupación',
+            valor: `${(Number.isFinite(tasaOcupacion) ? tasaOcupacion : 0).toFixed(1)} %`,
+            detalle: 'Uso promedio de espacios',
+            colores: paleta[3]
+        },
+        {
+            titulo: 'Cálculo de monto vehicular',
+            valor: formatSoles(totalIngresos),
+            detalle: 'Total recaudado en el período',
+            colores: paleta[4]
+        }
+    ];
+
+    // ============================================
+    // ENCABEZADO EMPRESARIAL
+    // ============================================
+    doc.setFillColor(17, 68, 136);
+    doc.rect(0, 0, 297, 45, 'F');
+
+    if (logoBase64) {
+        try {
+            doc.addImage(logoBase64, 'JPEG', 12, 10, 25, 25);
+        } catch (error) {
+            console.warn('⚠️ Error al insertar logo en PDF estadístico:', error.message);
+        }
+    } else {
+        doc.setFillColor(255, 215, 0);
+        doc.circle(20, 22, 12, 'F');
+        doc.setTextColor(17, 68, 136);
+        doc.setFontSize(20);
+        doc.setFont(undefined, 'bold');
+        doc.text('P', 20, 26, { align: 'center' });
+    }
+
+    doc.setTextColor(255, 255, 255);
+    doc.setFontSize(22);
+    doc.setFont(undefined, 'bold');
+    doc.text('ESTACIONAMIENTO LOS PORTALES S.A.C.', 45, 18);
+
+    doc.setFontSize(9);
+    doc.setFont(undefined, 'normal');
+    doc.text('RUC: 20601234567', 45, 25);
+    doc.text('Av. Los Portales 123, Lima - Perú', 45, 30);
+    doc.text('Teléfono: (01) 555-1234 | Email: contacto@losportales.com.pe', 45, 35);
+
+    doc.setFontSize(12);
+    doc.setFont(undefined, 'bold');
+    doc.text('REPORTE DE INDICADORES ESTADÍSTICOS', 297 - 15, 18, { align: 'right' });
+    doc.setFontSize(8);
+    doc.setFont(undefined, 'normal');
+    doc.text(`Fecha: ${fechaActual.toLocaleDateString('es-PE')}`, 297 - 15, 24, { align: 'right' });
+    if (fechaInicio && fechaFin) {
+        doc.text(`Período: ${formatearFecha(fechaInicio)} - ${formatearFecha(fechaFin)}`, 297 - 15, 29, { align: 'right' });
+    }
+
+    // ============================================
+    // TARJETAS RESUMEN (MINI TABLAS)
+    // ============================================
+    let yPos = 52;
+    const cardsPerRow = 3;
+    const cardWidth = 90;
+    const cardHeight = 32;
+    const cardGap = 6;
+
+    cards.forEach((card, index) => {
+        const row = Math.floor(index / cardsPerRow);
+        const col = index % cardsPerRow;
+        const x = 15 + col * (cardWidth + cardGap);
+        const y = yPos + row * (cardHeight + cardGap);
+        dibujarMiniTabla(doc, {
+            x,
+            y,
+            width: cardWidth,
+            height: cardHeight,
+            titulo: card.titulo,
+            valor: card.valor,
+            detalle: card.detalle,
+            colores: card.colores
+        });
+    });
+
+    const filasCards = Math.ceil(cards.length / cardsPerRow);
+    yPos += filasCards * (cardHeight + cardGap) + 10;
+
+    // ============================================
+    // TABLA: TICKET PROMEDIO POR TIPO
+    // ============================================
+    const ticketsPorTipo = obtenerTicketPromedioPorTipo(datos, registros);
+    const ticketRows = ticketsPorTipo.slice(0, 6);
+    const omitidos = Math.max(ticketsPorTipo.length - ticketRows.length, 0);
+
+    doc.setFillColor(240, 248, 255);
+    doc.rect(10, yPos, 277, 12, 'F');
+    doc.setTextColor(17, 68, 136);
+    doc.setFontSize(11);
+    doc.setFont(undefined, 'bold');
+    doc.text('Ticket promedio por tipo de vehículo', 148.5, yPos + 8, { align: 'center' });
+    yPos += 16;
+
+    if (ticketRows.length > 0) {
+        doc.autoTable({
+            startY: yPos,
+            head: [['#', 'Tipo de vehículo', 'Tickets procesados', 'Ingreso total', 'Ticket promedio']],
+            body: ticketRows.map((item, idx) => [
+                idx + 1,
+                item.tipo,
+                `${formatEntero(item.count)} veh`,
+                formatSoles(item.total),
+                formatSoles(item.promedio)
+            ]),
+            styles: {
+                fontSize: 8,
+                cellPadding: 2.5,
+                lineColor: [220, 230, 240],
+                lineWidth: 0.1
+            },
+            headStyles: {
+                fillColor: [199, 228, 255],
+                textColor: [17, 68, 136],
+                fontStyle: 'bold'
+            },
+            alternateRowStyles: { fillColor: [245, 249, 255] },
+            margin: { left: 20, right: 20 },
+            columnStyles: {
+                0: { halign: 'center', cellWidth: 10 },
+                1: { cellWidth: 70 },
+                2: { halign: 'center', cellWidth: 40 },
+                3: { halign: 'right', cellWidth: 50 },
+                4: { halign: 'right', cellWidth: 50 }
+            }
+        });
+        yPos = doc.lastAutoTable.finalY + 5;
+
+        if (omitidos > 0) {
+            doc.setFontSize(8);
+            doc.setTextColor(100, 100, 100);
+            doc.text(`+ ${omitidos} tipos adicionales no mostrados para mantener el diseño compacto`, 148.5, yPos + 3, { align: 'center' });
+            yPos += 8;
+        }
+    } else {
+        doc.setFontSize(9);
+        doc.setTextColor(90, 90, 90);
+        doc.text('No se encontraron registros finalizados para calcular el ticket promedio por tipo en el período seleccionado.', 148.5, yPos, { align: 'center' });
+        yPos += 12;
+    }
+
+    // ============================================
+    // RESUMEN FINAL
+    // ============================================
+    
+    // Contar vehículos que cruzan meses
+    const vehiculosCruzanMes = registros.filter(r => {
+        if (r.cruzaMes === 1 || r.cruzaMes === true) return true;
+        if (r.horaEntrada && r.horaSalida) {
+            const entrada = new Date(r.horaEntrada);
+            const salida = new Date(r.horaSalida);
+            return entrada.getMonth() !== salida.getMonth() || entrada.getFullYear() !== salida.getFullYear();
+        }
+        return false;
+    }).length;
+    
+    // Altura del recuadro depende si hay vehículos que cruzan mes
+    const alturaResumen = 18;
+    
+    doc.setFillColor(248, 249, 250);
+    doc.setDrawColor(200, 200, 200);
+    doc.roundedRect(15, yPos, 267, alturaResumen, 3, 3, 'FD');
+    doc.setFontSize(9);
+    doc.setTextColor(60, 60, 60);
+    doc.setFont(undefined, 'bold');
+    doc.text('Resumen de cálculo', 25, yPos + 7);
+    doc.setFont(undefined, 'normal');
+    doc.text(`Registros analizados: ${formatEntero(totalRegistros)}`, 25, yPos + 13);
+    doc.text(`Ticket promedio general: ${formatSoles(resumen.ticketPromedio ?? (totalRegistros ? totalIngresos / totalRegistros : 0))}`, 110, yPos + 13);
+    doc.text(`Fecha de generación: ${fechaActual.toLocaleString('es-PE')}`, 215, yPos + 13);
+    
+    // Mostrar nota de vehículos que cruzan meses (Desactivado)
+    /*
+    if (vehiculosCruzanMes > 0) {
+        doc.setFontSize(8);
+        doc.setTextColor(180, 100, 0);
+        doc.text(`⚠ ${vehiculosCruzanMes} vehículo(s) entraron en este período pero salieron en otro mes.`, 25, yPos + 21);
+    }
+    */
+
+    yPos += alturaResumen + 10;
+
+    // ============================================
+    // PIE DE PÁGINA
+    // ============================================
+    doc.setFillColor(17, 68, 136);
+    doc.rect(10, yPos, 277, 12, 'F');
+    doc.setTextColor(255, 255, 255);
+    doc.setFontSize(9);
+    doc.setFont(undefined, 'bold');
+    doc.text('Reporte estadístico generado automáticamente', 18, yPos + 8);
+    doc.text(`Total ingresos del período: ${formatSoles(totalIngresos)}`, 287, yPos + 8, { align: 'right' });
+
+    const pageCount = doc.internal.getNumberOfPages();
+    for (let i = 1; i <= pageCount; i++) {
+        doc.setPage(i);
+        doc.setFontSize(7);
+        doc.setTextColor(150, 150, 150);
+        doc.text(`Página ${i} de ${pageCount} | Sistema de Reportes Los Portales`, 148.5, 203, { align: 'center' });
+    }
+
+    const fechaArchivo = fechaActual.toLocaleDateString('es-PE', { day: '2-digit', month: '2-digit', year: 'numeric' }).replace(/\//g, '-');
+    doc.save(`Reporte_Indicadores_Estadisticos_(${fechaArchivo}).pdf`);
+    mostrarNotificacionElegante('✅ PDF de Indicadores Estadísticos generado', 'success');
+}
+
+function dibujarMiniTabla(doc, opciones) {
+    const { x, y, width, height, titulo, valor, detalle, colores } = opciones;
+    doc.setFillColor(...colores.fondo);
+    doc.setDrawColor(...colores.borde);
+    doc.roundedRect(x, y, width, height, 3, 3, 'FD');
+
+    doc.setFontSize(8);
+    doc.setTextColor(...colores.borde);
+    doc.setFont(undefined, 'bold');
+    doc.text(titulo.toUpperCase(), x + width / 2, y + 7, { align: 'center' });
+
+    doc.setFontSize(14);
+    doc.setTextColor(33, 37, 41);
+    doc.setFont(undefined, 'bold');
+    doc.text(valor, x + width / 2, y + 18, { align: 'center' });
+
+    if (detalle) {
+        doc.setFontSize(7);
+        doc.setTextColor(90, 90, 90);
+        doc.setFont(undefined, 'normal');
+        doc.text(detalle, x + width / 2, y + 26, { align: 'center' });
+    }
+}
+
+function normalizarTicketPorTipo(fuente) {
+    if (!fuente) return [];
+    let elementos = [];
+    if (Array.isArray(fuente)) {
+        elementos = fuente;
+    } else if (typeof fuente === 'object') {
+        elementos = Object.keys(fuente).map((key) => ({ tipo: key, ...fuente[key] }));
+    }
+
+    return elementos.map((item, index) => {
+        const total = Number(item.totalIngresos ?? item.total ?? item.ingresos ?? item.valor ?? 0) || 0;
+        const cantidad = Number(item.cantidadRegistros ?? item.cantidad ?? item.registros ?? item.tickets ?? 0) || 0;
+        let promedio = Number(item.ingresoPromedio ?? item.promedio ?? item.promedioTicket ?? 0);
+        if ((!promedio || Number.isNaN(promedio)) && cantidad > 0) {
+            promedio = total / cantidad;
+        }
+        return {
+            tipo: item.tipoVehiculo || item.tipo || item.nombre || item.label || `Tipo ${index + 1}`,
+            total,
+            count: cantidad,
+            promedio: promedio || 0
+        };
+    }).filter((item) => item.count > 0 || item.total > 0);
+}
+
+function obtenerTicketPromedioPorTipo(datos, registros) {
+    const posiblesFuentes = [
+        datos?.resumen?.ticketPorTipo,
+        datos?.resumen?.porTipo,
+        datos?.ticketPromedio?.porTipo,
+        datos?.data?.resumen?.ticketPorTipo,
+        datos?.data?.resumen?.porTipo,
+        datos?.data?.resumenIngresos?.porTipo,
+        datos?.resumenIngresos?.porTipo
+    ];
+
+    for (const fuente of posiblesFuentes) {
+        const normalizados = normalizarTicketPorTipo(fuente);
+        if (normalizados.length) {
+            return normalizados.sort((a, b) => b.total - a.total);
+        }
+    }
+
+    if (Array.isArray(registros) && registros.length) {
+        const agregados = {};
+        registros.forEach((reg) => {
+            const tipo = (reg.tipoVehiculo || reg.tipo_vehiculo || reg.nombreTipo || reg.tipo || 'Sin tipo').trim() || 'Sin tipo';
+            const monto = Number(reg.montoTotal ?? reg.total ?? 0);
+            if (!Number.isFinite(monto)) return;
+            if (!agregados[tipo]) {
+                agregados[tipo] = { total: 0, count: 0 };
+            }
+            agregados[tipo].total += monto;
+            agregados[tipo].count += 1;
+        });
+
+        return Object.entries(agregados)
+            .map(([tipo, info]) => ({ tipo, total: info.total, count: info.count, promedio: info.count ? info.total / info.count : 0 }))
+            .filter((item) => item.count > 0)
+            .sort((a, b) => b.total - a.total);
+    }
+
+    return [];
+}
+
+// ==========================================
 // GENERAR PDF ESPECIALIZADO PARA MÁXIMOS Y MÍNIMOS
 // ==========================================
 function generarPDFMaximosMinimos(doc, datos, logoBase64) {
@@ -2168,11 +2595,34 @@ function generarPDFUtilidadDisponibilidad(doc, datos, logoBase64) {
     
     const promedioIngresoDiario = diasConRegistros > 0 ? totalIngresos / diasConRegistros : 0;
     
-    // Estadía promedio en minutos
-    const estadiaPromedioMin = Number(resumen.promedioEstadiaMinutos) || 0;
+    // Estadía promedio en minutos (Backend o Cálculo Frontend)
+    let estadiaPromedioMin = Number(resumen.promedioEstadiaMinutos) || 0;
+    
+    if (estadiaPromedioMin === 0 && registros.length > 0) {
+        console.log('⚠️ Calculando estadía promedio en frontend (fallback)...');
+        let totalMinutos = 0;
+        let count = 0;
+        registros.forEach(r => {
+            if (r.horaEntrada) {
+                const entrada = new Date(r.horaEntrada);
+                const salida = r.horaSalida ? new Date(r.horaSalida) : new Date();
+                const diff = (salida - entrada) / (1000 * 60); // minutos
+                if (diff >= 0) {
+                    totalMinutos += diff;
+                    count++;
+                }
+            }
+        });
+        if (count > 0) {
+            estadiaPromedioMin = totalMinutos / count;
+        }
+    }
+
     const horasEstadia = Math.floor(estadiaPromedioMin / 60);
     const minutosEstadia = Math.round(estadiaPromedioMin % 60);
     
+    console.log(`⏱️ Estadía promedio final: ${horasEstadia}h ${minutosEstadia}min (${estadiaPromedioMin.toFixed(1)} min)`);
+
     // Ticket promedio
     const ticketPromedio = Number(resumen.ticketPromedio) || (totalVehiculos > 0 ? totalIngresos / totalVehiculos : 0);
     
@@ -2219,18 +2669,16 @@ function generarPDFUtilidadDisponibilidad(doc, datos, logoBase64) {
     const espaciosDisponiblesBackend = Number(resumen.espaciosDisponibles) || CAPACIDAD_MAXIMA;
     const tasaOcupacion = Number(resumen.tasaOcupacion) || 0;
     
-    // Vehículos actualmente estacionados (horaSalida NULL)
-    const vehiculosPresentes = registros.filter(r => !r.horaSalida).length;
-    const porcentajeOcupacionActual = CAPACIDAD_MAXIMA > 0 ? (vehiculosPresentes / CAPACIDAD_MAXIMA) * 100 : 0;
+    // CORRECCIÓN: Usar la ocupación real de la BD para el gráfico, no los registros filtrados por fecha
+    const porcentajeOcupacionActual = CAPACIDAD_MAXIMA > 0 ? (espaciosOcupadosBackend / CAPACIDAD_MAXIMA) * 100 : 0;
     
     // Debug para verificar datos
     console.log('📊 [PDF Utilidad] Datos de disponibilidad:');
     console.log('   - Total espacios (BD):', CAPACIDAD_MAXIMA);
     console.log('   - Espacios ocupados (BD):', espaciosOcupadosBackend);
     console.log('   - Espacios disponibles (BD):', espaciosDisponiblesBackend);
-    console.log('   - Vehículos presentes (registros sin salida):', vehiculosPresentes);
-    console.log('   - Tasa ocupación:', tasaOcupacion);
-    console.log('   - % Ocupación actual:', porcentajeOcupacionActual.toFixed(1));
+    console.log('   - Tasa ocupación (BD):', tasaOcupacion);
+    console.log('   - % Ocupación actual (Calculado):', porcentajeOcupacionActual.toFixed(1));
     
     // ============================================
     // ENCABEZADO EMPRESARIAL
@@ -2602,13 +3050,29 @@ function generarPDFRegistrosEliminados(doc, datos, logoBase64) {
     
     // Extraer registros
     let registros = [];
+    let usuariosEliminados = [];
+
+    console.log('🔍 Datos recibidos para PDF:', datos);
+
     if (Array.isArray(datos.data)) {
         registros = datos.data;
     } else if (datos.data && Array.isArray(datos.data.registros)) {
         registros = datos.data.registros;
+        // Extracción anidada
+        if (Array.isArray(datos.data.usuariosEliminados)) {
+            usuariosEliminados = datos.data.usuariosEliminados;
+        }
     } else if (datos.data && Array.isArray(datos.data.detalles)) {
         registros = datos.data.detalles;
     }
+
+    // Intento de extracción directa por si la estructura varía
+    if (!usuariosEliminados.length && datos.data && datos.data.usuariosEliminados) {
+        usuariosEliminados = datos.data.usuariosEliminados;
+    }
+    
+    console.log('📋 Registros extraídos:', registros.length);
+    console.log('👤 Usuarios eliminados extraídos:', usuariosEliminados.length);
     
     const fechaInicio = document.getElementById('periodo-inicio')?.value || '';
     const fechaFin = document.getElementById('periodo-fin')?.value || '';
@@ -2831,6 +3295,59 @@ function generarPDFRegistrosEliminados(doc, datos, logoBase64) {
     doc.text('TOTAL GENERAL:', 15, finalY + 9);
     doc.setFontSize(16);
     doc.text(`S/ ${totalIngresos.toFixed(2)}`, 277, finalY + 10, { align: 'right' });
+
+    // ============================================
+    // TABLA DE USUARIOS ELIMINADOS (EXTRA)
+    // ============================================
+    console.log('Intentando renderizar tabla de usuarios eliminados. Cantidad:', usuariosEliminados.length);
+    
+    if (usuariosEliminados && usuariosEliminados.length > 0) {
+        let yUsuarios = finalY + 25;
+        
+        // Verificar si cabe en la página
+        if (yUsuarios + 40 > doc.internal.pageSize.height) {
+            doc.addPage();
+            yUsuarios = 20;
+        }
+
+        doc.setFontSize(12);
+        doc.setTextColor(17, 68, 136);
+        doc.setFont(undefined, 'bold');
+        doc.text('USUARIOS / OPERARIOS ELIMINADOS (INACTIVOS)', 14, yUsuarios - 5);
+
+        const usuariosData = usuariosEliminados.map((u, index) => [
+            index + 1,
+            u.nombreCompleto || '-',
+            u.username || '-',
+            u.rol || '-',
+            u.fechaCreacion ? new Date(u.fechaCreacion).toLocaleDateString('es-PE') : '-',
+            'Inactivo'
+        ]);
+
+        doc.autoTable({
+            startY: yUsuarios,
+            head: [['#', 'Nombre Completo', 'Usuario', 'Rol', 'Fecha Creación', 'Estado']],
+            body: usuariosData,
+            styles: { 
+                fontSize: 9,
+                cellPadding: 3,
+                lineColor: [200, 200, 200],
+                lineWidth: 0.1
+            },
+            headStyles: { 
+                fillColor: [220, 53, 69], // Rojo
+                textColor: 255, 
+                fontStyle: 'bold',
+                halign: 'center'
+            },
+            alternateRowStyles: { fillColor: [255, 245, 245] },
+            margin: { left: 10, right: 10 },
+            tableWidth: 'auto'
+        });
+        console.log('✅ Tabla de usuarios eliminados agregada al PDF');
+    } else {
+        console.warn('⚠️ No hay usuarios eliminados para mostrar en el PDF');
+    }
     
     // Paginación
     const pageCount = doc.internal.getNumberOfPages();
@@ -2856,6 +3373,72 @@ function generarPDFRegistrosEliminados(doc, datos, logoBase64) {
 }
 
 // ==========================================
+// HELPERS PARA EXPORTACIÓN PDF
+// ==========================================
+function seleccionarArrayParaPDF(candidatos = []) {
+    for (const lista of candidatos) {
+        if (Array.isArray(lista) && lista.length > 0) {
+            return lista;
+        }
+    }
+
+    for (const lista of candidatos) {
+        if (Array.isArray(lista)) {
+            return lista;
+        }
+    }
+
+    return [];
+}
+
+function prepararDatosParaPDF() {
+    const base = datosReporteGlobal || {};
+    const payload = base.data || {};
+    const procesado = datosReporteProcesados || {};
+
+    const resumenFusionado = procesado.resumen || payload.resumen || base.resumen || {};
+    const graficosFusionados = procesado.graficos || payload.graficos || base.graficos || {};
+
+    const registrosFusionados = seleccionarArrayParaPDF([
+        procesado.detalles,
+        procesado.registros,
+        payload.detalles,
+        payload.registros,
+        payload.data,
+        base.detalles,
+        base.registros
+    ]);
+
+    const detallesFusionados = seleccionarArrayParaPDF([
+        procesado.detalles,
+        payload.detalles,
+        registrosFusionados
+    ]);
+
+    // Asegurar paso de usuariosEliminados
+    const usuariosEliminados = payload.usuariosEliminados || base.usuariosEliminados || [];
+
+    return {
+        ...base,
+        data: {
+            ...payload,
+            resumen: resumenFusionado,
+            graficos: graficosFusionados,
+            registros: registrosFusionados,
+            detalles: detallesFusionados,
+            usuariosEliminados: usuariosEliminados
+        },
+        resumen: resumenFusionado,
+        registros: registrosFusionados,
+        detalles: detallesFusionados,
+        graficos: graficosFusionados,
+        usuariosEliminados: usuariosEliminados,
+        procesado,
+        tipoReporte: base.tipoReporte || procesado.tipoReporte || tipoReporteActual
+    };
+}
+
+// ==========================================
 // EXPORTAR A PDF
 // ==========================================
 async function exportarPDF() {
@@ -2865,53 +3448,29 @@ async function exportarPDF() {
     }
 
     try {
+        const datosParaPDF = prepararDatosParaPDF();
+        const tipoReporte = datosParaPDF.tipoReporte || datosReporteGlobal?.tipoReporte;
         const { jsPDF } = window.jspdf;
         const doc = new jsPDF('l', 'mm', 'a4'); // Landscape
         
-        // Debug: Ver estructura completa de datos
-        console.log('🔍 DEBUG datosReporteGlobal:', datosReporteGlobal);
-        console.log('🔍 DEBUG datosReporteGlobal.data:', datosReporteGlobal.data);
-        console.log('🔍 DEBUG datosReporteGlobal.resumen:', datosReporteGlobal.resumen);
+        console.log('🔍 DEBUG datosParaPDF:', datosParaPDF);
+        console.log('🔍 DEBUG datosParaPDF.data:', datosParaPDF.data);
+        console.log('🔍 DEBUG datosParaPDF.resumen:', datosParaPDF.resumen);
         
-        // Extraer array de registros de la estructura de datos
-        let registrosParaExportar = [];
-        
-        // Intentar múltiples estructuras posibles
-        if (Array.isArray(datosReporteGlobal.data)) {
-            console.log('✅ datosReporteGlobal.data es un array directo');
-            registrosParaExportar = datosReporteGlobal.data;
-        } else if (datosReporteGlobal.data && Array.isArray(datosReporteGlobal.data.registros)) {
-            console.log('✅ Usando datosReporteGlobal.data.registros');
-            registrosParaExportar = datosReporteGlobal.data.registros;
-        } else if (datosReporteGlobal.data && Array.isArray(datosReporteGlobal.data.data)) {
-            console.log('✅ Usando datosReporteGlobal.data.data');
-            registrosParaExportar = datosReporteGlobal.data.data;
-        } else if (datosReporteGlobal.data && datosReporteGlobal.data.detalles && Array.isArray(datosReporteGlobal.data.detalles)) {
-            console.log('✅ Usando datosReporteGlobal.data.detalles');
-            registrosParaExportar = datosReporteGlobal.data.detalles;
-        } else if (datosReporteGlobal.data && Array.isArray(datosReporteGlobal.data.registros)) {
-            console.log('✅ Usando datosReporteGlobal.data.registros (reporte estadístico)');
-            registrosParaExportar = datosReporteGlobal.data.registros;
-        } else if (Array.isArray(datosReporteGlobal.registros)) {
-            console.log('✅ Usando datosReporteGlobal.registros');
-            registrosParaExportar = datosReporteGlobal.registros;
-        } else {
-            console.log('⚠️ No se encontró estructura de datos conocida');
-            console.log('🔍 Estructura recibida:', JSON.stringify(Object.keys(datosReporteGlobal), null, 2));
-            if (datosReporteGlobal.data) {
-                console.log('🔍 Claves en data:', JSON.stringify(Object.keys(datosReporteGlobal.data), null, 2));
-            }
+        let registrosParaExportar = Array.isArray(datosParaPDF.detalles) ? datosParaPDF.detalles : [];
+        if (!registrosParaExportar.length && Array.isArray(datosParaPDF.registros)) {
+            registrosParaExportar = datosParaPDF.registros;
         }
+
+        const totalRegistrosDisponibles = registrosParaExportar.length;
+        console.log('📊 Registros disponibles para exportar:', totalRegistrosDisponibles);
         
-        console.log('📊 Registros para exportar:', registrosParaExportar.length, registrosParaExportar);
-        
-        // ✅ LÍMITE DE 1000 REGISTROS EN PDF
         const LIMITE_REGISTROS_PDF = 1000;
         let registrosLimitados = registrosParaExportar;
         
-        if (registrosParaExportar.length > LIMITE_REGISTROS_PDF) {
+        if (totalRegistrosDisponibles > LIMITE_REGISTROS_PDF) {
             const confirmar = confirm(
-                `⚠️ ADVERTENCIA: El reporte tiene ${registrosParaExportar.length} registros.\n\n` +
+                `⚠️ ADVERTENCIA: El reporte tiene ${totalRegistrosDisponibles} registros.\n\n` +
                 `Exportar más de ${LIMITE_REGISTROS_PDF} registros puede causar:\n` +
                 `- Archivos PDF muy pesados (>50 MB)\n` +
                 `- Bloqueo del navegador\n` +
@@ -2929,50 +3488,25 @@ async function exportarPDF() {
             
             registrosLimitados = registrosParaExportar.slice(0, LIMITE_REGISTROS_PDF);
             mostrarNotificacionElegante(
-                `⚠️ Se exportarán solo ${LIMITE_REGISTROS_PDF} de ${registrosParaExportar.length} registros`,
+                `⚠️ Se exportarán solo ${LIMITE_REGISTROS_PDF} de ${totalRegistrosDisponibles} registros`,
                 'warning'
             );
         }
         
-        // Si no hay registros individuales, usar datos del resumen
         const datosFiltrados = aplicarFiltrosAdicionales(registrosLimitados);
-        console.log('📊 Registros filtrados:', datosFiltrados.length);
+        console.log('📊 Registros filtrados para tabla:', datosFiltrados.length);
         
-        // ✅ Extraer resumen con múltiples fallbacks
-        // Prioridad 1: datosReporteGlobal.data.resumen (respuesta del backend estadísticos)
-        // Prioridad 2: datosReporteGlobal.resumen (respuesta directa)
-        // Prioridad 3: objeto vacío
-        let resumen = {};
-        
-        if (datosReporteGlobal.data && datosReporteGlobal.data.resumen) {
-            resumen = datosReporteGlobal.data.resumen;
-            console.log('📊 Usando datosReporteGlobal.data.resumen:', resumen);
-        } else if (datosReporteGlobal.resumen) {
-            resumen = datosReporteGlobal.resumen;
-            console.log('📊 Usando datosReporteGlobal.resumen:', resumen);
-        } else {
-            console.warn('⚠️ No se encontró resumen en la estructura de datos');
-            console.log('📊 Estructura completa:', datosReporteGlobal);
+        let resumen = datosParaPDF.resumen || {};
+        if (!Object.keys(resumen).length && datosParaPDF.data?.resumen) {
+            resumen = datosParaPDF.data.resumen;
         }
         
-        console.log('📊 Resumen final seleccionado:', {
-            totalIngresos: resumen.totalIngresos,
-            ticketPromedio: resumen.ticketPromedio,
-            promedioEstadiaMinutos: resumen.promedioEstadiaMinutos,
-            tasaOcupacion: resumen.tasaOcupacion,
-            promedioIngresoDiario: resumen.promedioIngresoDiario,
-            promedioMensual: resumen.promedioMensual,
-            cantidadRegistros: resumen.cantidadRegistros
-        });
+        console.log('📊 Resumen consolidado para PDF:', resumen);
         
-        // Si no hay registros individuales, generar mensaje informativo
-        if (registrosParaExportar.length === 0) {
-            console.log('ℹ️ No hay registros individuales, el reporte contiene solo resúmenes y KPIs');
+        if (totalRegistrosDisponibles === 0) {
+            console.log('ℹ️ No hay registros individuales, el reporte contiene solo KPIs.');
         }
 
-        // ============================================
-        // CARGAR LOGO
-        // ============================================
         let logoBase64 = null;
         try {
             logoBase64 = await cargarLogoComoBase64();
@@ -2980,63 +3514,57 @@ async function exportarPDF() {
             console.warn('⚠️ No se pudo cargar el logo:', error.message);
         }
 
-        // ============================================
-        // 🆕 DETECCIÓN DE REPORTE INGRESOS GENERALES
-        // ============================================
-        const esReporteIngresosGenerales = datosReporteGlobal?.tipoReporte?.id === 'ingresos-generales' ||
-                                           datosReporteGlobal?.tipoReporte?.modulo === 'ingresosGenerales';
+        const esReporteIngresosGenerales = tipoReporte?.id === 'ingresos-generales' ||
+                                           tipoReporte?.modulo === 'ingresosGenerales';
         
         if (esReporteIngresosGenerales) {
             console.log('📄 Generando PDF especializado para Ingresos Generales');
-            generarPDFIngresosGenerales(doc, datosReporteGlobal, logoBase64);
-            return; // Salir de la función, ya se generó el PDF
+            generarPDFIngresosGenerales(doc, datosParaPDF, logoBase64);
+            return;
         }
 
-        // ============================================
-        // 🆕 DETECCIÓN DE REPORTE POR FECHAS
-        // ============================================
-        const esReportePorFechas = datosReporteGlobal?.tipoReporte?.id === 'por-fechas' ||
-                                   datosReporteGlobal?.tipoReporte?.modulo === 'porFechas';
+        const esReportePorFechas = tipoReporte?.id === 'por-fechas' ||
+                                   tipoReporte?.modulo === 'porFechas';
         
         if (esReportePorFechas) {
             console.log('📄 Generando PDF especializado para Por Fechas');
-            generarPDFPorFechas(doc, datosReporteGlobal, logoBase64);
-            return; // Salir de la función, ya se generó el PDF
+            generarPDFPorFechas(doc, datosParaPDF, logoBase64);
+            return;
         }
 
-        // ============================================
-        // 🆕 DETECCIÓN DE REPORTE MÁXIMOS Y MÍNIMOS
-        // ============================================
-        const esReporteMaximosMinimos = datosReporteGlobal?.tipoReporte?.id === 'maximos-minimos';
+        const esReporteIndicadoresEstadisticos = tipoReporte?.id === 'estadisticos' ||
+                                                 tipoReporte?.modulo === 'estadisticos';
+
+        if (esReporteIndicadoresEstadisticos) {
+            console.log('📄 Generando PDF especializado para Indicadores Estadísticos');
+            generarPDFIndicadoresEstadisticos(doc, datosParaPDF, logoBase64);
+            return;
+        }
+
+        const esReporteMaximosMinimos = tipoReporte?.id === 'maximos-minimos';
         
         if (esReporteMaximosMinimos) {
             console.log('📄 Generando PDF especializado para Máximos y Mínimos');
-            generarPDFMaximosMinimos(doc, datosReporteGlobal, logoBase64);
-            return; // Salir de la función, ya se generó el PDF
+            generarPDFMaximosMinimos(doc, datosParaPDF, logoBase64);
+            return;
         }
 
-        // ============================================
-        // 🆕 DETECCIÓN DE REPORTE UTILIDAD Y DISPONIBILIDAD
-        // ============================================
-        const esReporteUtilidadStock = datosReporteGlobal?.tipoReporte?.id === 'utilidad-stock' || 
-                                        datosReporteGlobal?.tipoReporte?.modulo === 'utilidadStock';
+        const esReporteUtilidadStock = tipoReporte?.id === 'utilidad-stock' || 
+                                        tipoReporte?.modulo === 'utilidadStock';
         
         if (esReporteUtilidadStock) {
             console.log('📄 Generando PDF especializado para Utilidad y Disponibilidad');
-            generarPDFUtilidadDisponibilidad(doc, datosReporteGlobal, logoBase64);
-            return; // Salir de la función, ya se generó el PDF
+            generarPDFUtilidadDisponibilidad(doc, datosParaPDF, logoBase64);
+            return;
         }
 
-        // ============================================
-        // 🆕 DETECCIÓN DE REPORTE REGISTROS ELIMINADOS
-        // ============================================
-        const esReporteRegistrosEliminados = datosReporteGlobal?.tipoReporte?.id === 'registros-eliminados' || 
-                                              datosReporteGlobal?.tipoReporte?.modulo === 'registrosEliminados';
+        const esReporteRegistrosEliminados = tipoReporte?.id === 'registros-eliminados' || 
+                                              tipoReporte?.modulo === 'registrosEliminados';
         
         if (esReporteRegistrosEliminados) {
             console.log('📄 Generando PDF especializado para Registros Eliminados (sin KPIs)');
-            generarPDFRegistrosEliminados(doc, datosReporteGlobal, logoBase64);
-            return; // Salir de la función, ya se generó el PDF
+            generarPDFRegistrosEliminados(doc, datosParaPDF, logoBase64);
+            return;
         }
 
         // ============================================
@@ -3044,9 +3572,7 @@ async function exportarPDF() {
         // ============================================
         
         // Título del tipo de reporte
-        const tituloReporte = (datosReporteGlobal.tipoReporte && datosReporteGlobal.tipoReporte.nombre) 
-            ? datosReporteGlobal.tipoReporte.nombre 
-            : 'REPORTE DE INGRESOS';
+        const tituloReporte = tipoReporte?.nombre || 'REPORTE DE INGRESOS';
         
         console.log('📄 Título del reporte:', tituloReporte);
         
@@ -3367,7 +3893,7 @@ async function exportarPDF() {
             'utilidadStock': 'Utilidad_y_Stock'
         };
         
-        const tipoId = datosReporteGlobal?.tipoReporte?.id || datosReporteGlobal?.tipoReporte?.modulo || 'General';
+        const tipoId = tipoReporte?.id || tipoReporte?.modulo || 'General';
         const nombreTipo = nombresReporte[tipoId] || 'General';
         const nombreArchivo = `Reporte_${nombreTipo}_(${fechaCreacion}).pdf`;
         doc.save(nombreArchivo);

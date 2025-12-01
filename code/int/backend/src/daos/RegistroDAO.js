@@ -6,6 +6,19 @@ class RegistroDAO extends BaseDAO {
         super('Registros');
     }
 
+    /**
+     * Normalizar fechas para consultas BETWEEN
+     * Asegura que fechaFin incluya todo el día (23:59:59)
+     */
+    normalizarRangoFechas(fechaInicio, fechaFin) {
+        // Si fechaFin no tiene hora, añadir 23:59:59 para incluir todo el día
+        let fechaFinNormalizada = fechaFin;
+        if (fechaFin && !fechaFin.includes(' ') && !fechaFin.includes('T')) {
+            fechaFinNormalizada = `${fechaFin} 23:59:59`;
+        }
+        return { fechaInicio, fechaFin: fechaFinNormalizada };
+    }
+
     // Crear registro mapeando correctamente a columnas reales de la tabla
     async create(datos) {
         const sql = `
@@ -207,8 +220,14 @@ class RegistroDAO extends BaseDAO {
      */
     async obtenerResumenIngresos(fechaInicio, fechaFin, filtros = {}) {
         try {
-            let whereClauses = ['r.horaEntrada BETWEEN ? AND ?'];
-            let params = [fechaInicio, fechaFin];
+            // Normalizar fechas para incluir todo el día final
+            const fechasNorm = this.normalizarRangoFechas(fechaInicio, fechaFin);
+            
+            let whereClauses = [
+                'r.horaEntrada BETWEEN ? AND ?',
+                "r.registro_estado = 'activo'"  // Solo registros activos
+            ];
+            let params = [fechasNorm.fechaInicio, fechasNorm.fechaFin];
 
             // Filtro por tipo de vehículo
             if (filtros.tipoVehiculoId) {
@@ -266,6 +285,11 @@ class RegistroDAO extends BaseDAO {
      */
     async obtenerEstadisticasEstadia(fechaInicio, fechaFin) {
         try {
+            // Normalizar fechas para incluir todo el día final
+            const fechasNorm = this.normalizarRangoFechas(fechaInicio, fechaFin);
+            const fechaInicioNorm = fechasNorm.fechaInicio;
+            const fechaFinNorm = fechasNorm.fechaFin;
+            
             // Consulta principal con estadísticas de estadía
             const sqlEstadisticas = `
                 SELECT 
@@ -294,6 +318,7 @@ class RegistroDAO extends BaseDAO {
                 FROM Registros r
                 WHERE r.horaEntrada BETWEEN ? AND ?
                   AND r.horaSalida IS NOT NULL
+                  AND r.registro_estado = 'activo'
             `;
 
             // Consulta adicional: Operarios que registraron entradas
@@ -306,6 +331,7 @@ class RegistroDAO extends BaseDAO {
                 LEFT JOIN Usuarios ue ON r.operarioEntradaId = ue.id
                 WHERE r.horaEntrada BETWEEN ? AND ?
                   AND r.horaSalida IS NOT NULL
+                  AND r.registro_estado = 'activo'
                 GROUP BY ue.id, ue.nombreCompleto
             `;
 
@@ -319,12 +345,13 @@ class RegistroDAO extends BaseDAO {
                 LEFT JOIN Usuarios us ON r.operarioSalidaId = us.id
                 WHERE r.horaEntrada BETWEEN ? AND ?
                   AND r.horaSalida IS NOT NULL
+                  AND r.registro_estado = 'activo'
                 GROUP BY us.id, us.nombreCompleto
             `;
 
-            const [resultado] = await db.query(sqlEstadisticas, [fechaInicio, fechaFin]);
-            const operariosEntrada = await db.query(sqlOperariosEntrada, [fechaInicio, fechaFin]);
-            const operariosSalida = await db.query(sqlOperariosSalida, [fechaInicio, fechaFin]);
+            const [resultado] = await db.query(sqlEstadisticas, [fechaInicioNorm, fechaFinNorm]);
+            const operariosEntrada = await db.query(sqlOperariosEntrada, [fechaInicioNorm, fechaFinNorm]);
+            const operariosSalida = await db.query(sqlOperariosSalida, [fechaInicioNorm, fechaFinNorm]);
 
             // Combinar datos de entrada y salida
             const operariosMap = new Map();
@@ -387,16 +414,17 @@ class RegistroDAO extends BaseDAO {
             const sql = `
                 SELECT 
                     r.id,
-                    r.montoTotal,
+                    COALESCE(r.montoTotal, 0) as montoTotal,
                     DATE(r.horaEntrada) as fecha,
                     r.horaEntrada,
                     u.nombreCompleto as operarioNombre,
-                    r.operarioEntradaId
+                    r.operarioEntradaId,
+                    u2.nombreCompleto as operarioSalidaNombre,
+                    r.operarioSalidaId
                 FROM Registros r
                 LEFT JOIN Usuarios u ON r.operarioEntradaId = u.id
+                LEFT JOIN Usuarios u2 ON r.operarioSalidaId = u2.id
                 WHERE r.horaEntrada BETWEEN ? AND ?
-                  AND r.horaSalida IS NOT NULL
-                  AND r.montoTotal > 0
                 ORDER BY r.horaEntrada ASC
             `;
             
@@ -418,7 +446,7 @@ class RegistroDAO extends BaseDAO {
                 WITH DatosBase AS (
                     SELECT 
                         r.id,
-                        r.montoTotal,
+                        COALESCE(r.montoTotal, 0) as montoTotal,
                         r.horaEntrada,
                         DATE(r.horaEntrada) as fecha,
                         TIMESTAMPDIFF(MINUTE, r.horaEntrada, r.horaSalida) as duracionMinutos,
@@ -427,7 +455,6 @@ class RegistroDAO extends BaseDAO {
                     FROM Registros r
                     LEFT JOIN Usuarios u ON r.operarioEntradaId = u.id
                     WHERE r.horaEntrada BETWEEN ? AND ?
-                      AND r.montoTotal > 0
                 ),
                 AgregacionDiaria AS (
                     SELECT 
@@ -532,17 +559,21 @@ class RegistroDAO extends BaseDAO {
      */
     async obtenerRegistrosPaginados(fechaInicio, fechaFin, pagina = 1, tamanioPagina = 100, filtros = {}) {
         try {
+            // Normalizar fechas para incluir todo el día final
+            const fechasNorm = this.normalizarRangoFechas(fechaInicio, fechaFin);
+            
             // Asegurar valores numéricos válidos
             const paginaNum = parseInt(pagina) || 1;
             const tamanioNum = parseInt(tamanioPagina) || 100;
             const offset = (paginaNum - 1) * tamanioNum;
             
-            // ✅ FILTRO CRÍTICO: Solo registros completos (con entrada Y salida)
+            // ✅ FILTRO CRÍTICO: Solo registros completos y activos
             let whereClauses = [
                 'r.horaEntrada BETWEEN ? AND ?',
-                'r.horaSalida IS NOT NULL'  // Excluir vehículos aún en estacionamiento
+                'r.horaSalida IS NOT NULL',  // Excluir vehículos aún en estacionamiento
+                "r.registro_estado = 'activo'"  // Solo registros activos (no eliminados)
             ];
-            let params = [fechaInicio, fechaFin];
+            let params = [fechasNorm.fechaInicio, fechasNorm.fechaFin];
 
             if (filtros.tipoVehiculoId) {
                 whereClauses.push('v.tipoVehiculoId = ?');
@@ -567,10 +598,16 @@ class RegistroDAO extends BaseDAO {
                     v.placa,
                     tv.nombreTipo as tipoVehiculo,
                     COALESCE(CONCAT(c.nombre, ' ', c.primerApellido), 'Sin cliente') as nombreCliente,
-                    e.codigoEspacio as espacioNumero,
+                    e.codigoEspacio,
                     ue.nombreCompleto as operarioEntrada,
                     us.nombreCompleto as operarioSalida,
-                    TIMESTAMPDIFF(MINUTE, r.horaEntrada, COALESCE(r.horaSalida, NOW())) as duracionMinutos
+                    TIMESTAMPDIFF(MINUTE, r.horaEntrada, COALESCE(r.horaSalida, NOW())) as duracionMinutos,
+                    CASE 
+                        WHEN MONTH(r.horaEntrada) != MONTH(r.horaSalida) 
+                        OR YEAR(r.horaEntrada) != YEAR(r.horaSalida)
+                        THEN 1 
+                        ELSE 0 
+                    END as cruzaMes
                 FROM Registros r
                 INNER JOIN Vehiculos v ON r.vehiculoId = v.id
                 INNER JOIN TiposVehiculo tv ON v.tipoVehiculoId = tv.id

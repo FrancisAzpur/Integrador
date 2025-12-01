@@ -1,0 +1,192 @@
+/* ============================================================ */
+/* facturaPDF.css - ESTILO PARA EXPORTACIÓN TIPO FACTURA      */
+/* frontend/assets/css/facturaPDF.css                          */
+/* ============================================================ */
+
+.factura-pdf {
+    width: 210mm;
+    min-height: 297mm;
+    background: #ffffff;
+    color: #1f2a37;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    padding: 25mm 22mm;
+    box-sizing: border-box;
+    position: relative;
+}
+
+.factura-pdf__watermark {
+    position: absolute;
+    top: 40mm;
+    right: 25mm;
+    font-size: 70px;
+    color: rgba(13, 110, 253, 0.05);
+    font-weight: 700;
+    letter-spacing: 4px;
+    transform: rotate(-20deg);
+}
+
+.factura-pdf__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    border-bottom: 2px solid #0d6efd;
+    padding-bottom: 10mm;
+    margin-bottom: 10mm;
+}
+
+.factura-pdf__branding {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.factura-pdf__branding h1 {
+    font-size: 26px;
+    margin: 0;
+    color: #0d6efd;
+    letter-spacing: 1px;
+}
+
+.factura-pdf__branding span {
+    font-size: 12px;
+    color: #6b7280;
+}
+
+.factura-pdf__meta {
+    text-align: right;
+}
+
+.factura-pdf__meta-title {
+    font-size: 12px;
+    color: #6b7280;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 4px;
+}
+
+.factura-pdf__meta-value {
+    font-size: 16px;
+    font-weight: 600;
+    color: #111827;
+}
+
+.factura-pdf__summary {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10mm;
+    margin-bottom: 12mm;
+}
+
+.factura-pdf__summary-card {
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 12px 16px;
+    background: linear-gradient(145deg, #f8fafc, #ffffff);
+    box-shadow: 0 8px 18px rgba(15, 23, 42, 0.06);
+}
+
+.factura-pdf__summary-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    color: #6b7280;
+    letter-spacing: 1.5px;
+    margin-bottom: 4px;
+}
+
+.factura-pdf__summary-value {
+    font-size: 20px;
+    font-weight: 700;
+    color: #111827;
+}
+
+.factura-pdf__summary-value--accent {
+    color: #16a34a;
+}
+
+.factura-pdf__table table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 10.5px;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.factura-pdf__table thead {
+    background: #0d6efd;
+    color: #ffffff;
+}
+
+.factura-pdf__table th {
+    text-align: left;
+    padding: 10px 8px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+}
+
+.factura-pdf__table td {
+    padding: 9px 8px;
+    border-bottom: 1px solid #e5e7eb;
+    color: #1f2937;
+}
+
+.factura-pdf__table td small {
+    display: block;
+    color: #6b7280;
+    margin-top: 2px;
+    font-size: 9px;
+}
+
+.factura-pdf__table tbody tr:nth-child(odd) {
+    background: #f8fafc;
+}
+
+.factura-pdf__table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.factura-pdf__footer {
+    margin-top: 12mm;
+    padding-top: 8mm;
+    border-top: 1px solid #e5e7eb;
+    font-size: 10px;
+    color: #6b7280;
+    text-align: center;
+}
+
+.factura-pdf__badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(13, 110, 253, 0.08);
+    color: #0d6efd;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.factura-pdf__table .placa {
+    font-weight: 700;
+    color: #0d6efd;
+}
+
+.factura-pdf__table .monto {
+    font-weight: 600;
+    color: #16a34a;
+}
+
+.factura-pdf__table .tiempo {
+    font-weight: 600;
+    color: #d97706;
+}
+
+.factura-pdf__notes {
+    margin-top: 8mm;
+    font-size: 10px;
+    color: #6b7280;
+    line-height: 1.4;
+}
+
+.factura-pdf__notes strong {
+    color: #0f172a;
+}

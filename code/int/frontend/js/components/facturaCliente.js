@@ -10,6 +10,205 @@ let todasLasFacturas = [];
 let facturasFiltradas = [];
 let facturaSeleccionada = null;
 
+const FACTURA_PDF_INLINE_STYLES = `
+    @page {
+        size: A4;
+        margin: 0;
+    }
+
+    .factura-pdf {
+        width: 210mm;
+        min-height: 297mm;
+        background: #ffffff;
+        color: #1f2a37;
+        font-family: 'Segoe UI', Arial, sans-serif;
+        padding: 25mm 22mm;
+        box-sizing: border-box;
+        position: relative;
+    }
+
+    .factura-pdf__watermark {
+        position: absolute;
+        top: 40mm;
+        right: 25mm;
+        font-size: 70px;
+        color: rgba(13, 110, 253, 0.05);
+        font-weight: 700;
+        letter-spacing: 4px;
+        transform: rotate(-20deg);
+    }
+
+    .factura-pdf__header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        border-bottom: 2px solid #0d6efd;
+        padding-bottom: 10mm;
+        margin-bottom: 10mm;
+    }
+
+    .factura-pdf__branding {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    .factura-pdf__branding h1 {
+        font-size: 26px;
+        margin: 0;
+        color: #0d6efd;
+        letter-spacing: 1px;
+    }
+
+    .factura-pdf__branding span {
+        font-size: 12px;
+        color: #6b7280;
+    }
+
+    .factura-pdf__meta {
+        text-align: right;
+    }
+
+    .factura-pdf__meta-title {
+        font-size: 12px;
+        color: #6b7280;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 4px;
+    }
+
+    .factura-pdf__meta-value {
+        font-size: 16px;
+        font-weight: 600;
+        color: #111827;
+    }
+
+    .factura-pdf__summary {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10mm;
+        margin-bottom: 12mm;
+    }
+
+    .factura-pdf__summary-card {
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        padding: 12px 16px;
+        background: linear-gradient(145deg, #f8fafc, #ffffff);
+        box-shadow: 0 8px 18px rgba(15, 23, 42, 0.06);
+    }
+
+    .factura-pdf__summary-label {
+        font-size: 11px;
+        text-transform: uppercase;
+        color: #6b7280;
+        letter-spacing: 1.5px;
+        margin-bottom: 4px;
+    }
+
+    .factura-pdf__summary-value {
+        font-size: 20px;
+        font-weight: 700;
+        color: #111827;
+    }
+
+    .factura-pdf__summary-value--accent {
+        color: #16a34a;
+    }
+
+    .factura-pdf__table {
+        margin-top: 10mm;
+    }
+
+    .factura-pdf__table table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 10.5px;
+        border-radius: 12px;
+        overflow: hidden;
+    }
+
+    .factura-pdf__table thead {
+        background: #0d6efd;
+        color: #ffffff;
+    }
+
+    .factura-pdf__table th {
+        text-align: left;
+        padding: 10px 8px;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+    }
+
+    .factura-pdf__table td {
+        padding: 9px 8px;
+        border-bottom: 1px solid #e5e7eb;
+        color: #1f2937;
+    }
+
+    .factura-pdf__table td small {
+        display: block;
+        color: #6b7280;
+        margin-top: 2px;
+        font-size: 9px;
+    }
+
+    .factura-pdf__table tbody tr:nth-child(odd) {
+        background: #f8fafc;
+    }
+
+    .factura-pdf__table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .factura-pdf__footer {
+        margin-top: 12mm;
+        padding-top: 8mm;
+        border-top: 1px solid #e5e7eb;
+        font-size: 10px;
+        color: #6b7280;
+        text-align: center;
+    }
+
+    .factura-pdf__badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: rgba(13, 110, 253, 0.08);
+        color: #0d6efd;
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 600;
+    }
+
+    .factura-pdf__table .placa {
+        font-weight: 700;
+        color: #0d6efd;
+    }
+
+    .factura-pdf__table .monto {
+        font-weight: 600;
+        color: #16a34a;
+    }
+
+    .factura-pdf__table .tiempo {
+        font-weight: 600;
+        color: #d97706;
+    }
+
+    .factura-pdf__notes {
+        margin-top: 8mm;
+        font-size: 10px;
+        color: #6b7280;
+        line-height: 1.4;
+    }
+
+    .factura-pdf__notes strong {
+        color: #0f172a;
+    }
+`;
+
 // Inicializar
 document.addEventListener('DOMContentLoaded', function() {
     console.log('🚀 Inicializando facturas de clientes...');
@@ -111,14 +310,31 @@ function mostrarFacturas() {
 // Calcular tiempo entre entrada y salida
 function calcularTiempo(entrada, salida) {
     if (!entrada || !salida) return 'N/A';
-    
+
     const fechaEntrada = new Date(entrada);
     const fechaSalida = new Date(salida);
     const diferencia = fechaSalida - fechaEntrada;
-    
-    const horas = Math.floor(diferencia / (1000 * 60 * 60));
-    const minutos = Math.floor((diferencia % (1000 * 60 * 60)) / (1000 * 60));
-    
+
+    if (Number.isNaN(diferencia) || diferencia <= 0) {
+        return '0m';
+    }
+
+    const HORA_MS = 1000 * 60 * 60;
+    const MINUTO_MS = 1000 * 60;
+    const SEGUNDO_MS = 1000;
+
+    const horas = Math.floor(diferencia / HORA_MS);
+    const minutos = Math.floor((diferencia % HORA_MS) / MINUTO_MS);
+    const segundos = Math.floor((diferencia % MINUTO_MS) / SEGUNDO_MS);
+
+    if (horas === 0 && minutos === 0) {
+        return `${segundos}s`;
+    }
+
+    if (horas === 0) {
+        return `${minutos}m`;
+    }
+
     return `${horas}h ${minutos}m`;
 }
 
@@ -255,36 +471,182 @@ function imprimirFactura() {
     window.print();
 }
 
-// Exportar a Excel
-function exportarExcel() {
-    let csv = 'ID,Cliente,DNI,Placa,Espacio,Operario Entrada,Operario Salida,Fecha Entrada,Fecha Salida,Tiempo,Monto Total\n';
-    
-    facturasFiltradas.forEach(f => {
-        const cliente = (f.clienteCompleto || 'N/A').replace(',', ' ');
-        const dni = f.dniCliente || 'N/A';
-        const placa = f.placaFormateada || f.placa || 'N/A';
-        const espacio = f.numeroEspacio || f.codigoEspacio || 'N/A';
-        const operarioEntrada = (f.nombreOperarioEntrada || 'Sin asignar').replace(',', ' ');
-        const operarioSalida = (f.nombreOperarioSalida || 'Sin asignar').replace(',', ' ');
-        const entrada = formatearFechaHora(f.fechaHoraEntrada);
-        const salida = formatearFechaHora(f.fechaHoraSalida);
-        const tiempo = calcularTiempo(f.fechaHoraEntrada, f.fechaHoraSalida);
-        const monto = (parseFloat(f.montoTotal) || 0).toFixed(2);
-        
-        csv += `${f.id},${cliente},${dni},${placa},${espacio},${operarioEntrada},${operarioSalida},${entrada},${salida},${tiempo},${monto}\n`;
-    });
-    
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-    const link = document.createElement('a');
-    const url = URL.createObjectURL(blob);
-    link.setAttribute('href', url);
-    link.setAttribute('download', `facturas_${new Date().toISOString().split('T')[0]}.csv`);
-    link.style.visibility = 'hidden';
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    
-    mostrarNotificacion('Archivo exportado exitosamente', 'success');
+// Exportar a PDF con estilo tipo factura
+async function exportarPDF() {
+    let plantilla = null;
+    try {
+        if (facturasFiltradas.length === 0) {
+            mostrarNotificacion('No hay facturas para exportar', 'info');
+            return;
+        }
+
+        if (typeof window.html2pdf === 'undefined') {
+            mostrarNotificacion('Biblioteca para exportar PDF no disponible', 'error');
+            return;
+        }
+
+        console.log(`📄 Preparando exportación de ${facturasFiltradas.length} registros`);
+        plantilla = construirPlantillaFactura(facturasFiltradas);
+        document.body.appendChild(plantilla);
+
+        const nombreArchivo = `facturas_${new Date().toISOString().split('T')[0]}.pdf`;
+        const opciones = {
+            margin: [10, 10, 10, 10],
+            filename: nombreArchivo,
+            image: { type: 'jpeg', quality: 0.98 },
+            html2canvas: { scale: 2, useCORS: true },
+            jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+            pagebreak: { mode: ['css', 'legacy'] }
+        };
+
+        const contenido = plantilla.querySelector('.factura-pdf');
+        if (!contenido) {
+            throw new Error('No se pudo construir el contenido de la factura');
+        }
+
+        await esperarSiguienteFrame();
+        await window.html2pdf().set(opciones).from(contenido).save();
+        mostrarNotificacion('Factura exportada correctamente', 'success');
+    } catch (error) {
+        console.error('❌ Error al exportar PDF:', error);
+        mostrarNotificacion('No se pudo exportar el PDF', 'error');
+    } finally {
+        if (plantilla) {
+            plantilla.remove();
+        }
+    }
+}
+
+function esperarSiguienteFrame() {
+    return new Promise(resolve => requestAnimationFrame(() => resolve()));
+}
+
+function construirPlantillaFactura(facturas) {
+    const wrapper = document.createElement('div');
+    wrapper.style.position = 'fixed';
+    wrapper.style.top = '0';
+    wrapper.style.left = '0';
+    wrapper.style.right = '0';
+    wrapper.style.margin = '0 auto';
+    wrapper.style.pointerEvents = 'none';
+    wrapper.style.zIndex = '9999';
+    wrapper.style.background = '#fff';
+    wrapper.style.padding = '0';
+    wrapper.style.width = '100%';
+    wrapper.style.display = 'flex';
+    wrapper.style.justifyContent = 'center';
+
+    const fechaGeneracion = new Date();
+    const folio = fechaGeneracion.getTime().toString().slice(-6);
+    const totalFacturas = facturas.length;
+    const totalRecaudado = facturas.reduce((sum, f) => sum + (parseFloat(f.montoTotal) || 0), 0);
+    const clientesUnicos = new Set(facturas.map(f => f.dniCliente).filter(Boolean)).size;
+
+    const resumenHtml = `
+        <div class="factura-pdf__summary">
+            <div class="factura-pdf__summary-card">
+                <div class="factura-pdf__summary-label">Facturas emitidas</div>
+                <div class="factura-pdf__summary-value">${totalFacturas}</div>
+            </div>
+            <div class="factura-pdf__summary-card">
+                <div class="factura-pdf__summary-label">Total recaudado</div>
+                <div class="factura-pdf__summary-value factura-pdf__summary-value--accent">${formatearMoneda(totalRecaudado)}</div>
+            </div>
+            <div class="factura-pdf__summary-card">
+                <div class="factura-pdf__summary-label">Clientes únicos</div>
+                <div class="factura-pdf__summary-value">${clientesUnicos}</div>
+            </div>
+        </div>
+    `;
+
+    const filasHtml = facturas.map((factura, index) => {
+        const cliente = sanitizarTexto(factura.clienteCompleto || factura.nombreCliente || 'Cliente sin nombre');
+        const dni = sanitizarTexto(factura.dniCliente || '---');
+        const placa = sanitizarTexto(factura.placaFormateada || factura.placa || '---');
+        const entrada = sanitizarTexto(formatearFechaHora(factura.fechaHoraEntrada));
+        const salida = sanitizarTexto(formatearFechaHora(factura.fechaHoraSalida));
+        const tiempo = sanitizarTexto(calcularTiempo(factura.fechaHoraEntrada, factura.fechaHoraSalida));
+        const monto = formatearMoneda(parseFloat(factura.montoTotal) || 0);
+
+        return `
+            <tr>
+                <td>${index + 1}</td>
+                <td>${cliente}<br><small>DNI: ${dni}</small></td>
+                <td class="placa">${placa}</td>
+                <td>${entrada}</td>
+                <td>${salida}</td>
+                <td class="tiempo">${tiempo}</td>
+                <td class="monto">${monto}</td>
+            </tr>
+        `;
+    }).join('');
+
+    wrapper.innerHTML = `
+        <style>${FACTURA_PDF_INLINE_STYLES}</style>
+        <div class="factura-pdf">
+            <span class="factura-pdf__watermark">Factura</span>
+            <section class="factura-pdf__header">
+                <div class="factura-pdf__branding">
+                    <h1>Los Portales</h1>
+                    <span>Centro de Operaciones · Estacionamientos</span>
+                    <span class="factura-pdf__badge">Factura consolidada</span>
+                </div>
+                <div class="factura-pdf__meta">
+                    <div class="factura-pdf__meta-title">Folio electrónico</div>
+                    <div class="factura-pdf__meta-value">LP-${folio}</div>
+                    <div class="factura-pdf__meta-title" style="margin-top:6px;">Emitido</div>
+                    <div class="factura-pdf__meta-value">${fechaGeneracion.toLocaleString('es-PE', {
+                        year: 'numeric',
+                        month: '2-digit',
+                        day: '2-digit',
+                        hour: '2-digit',
+                        minute: '2-digit'
+                    })}</div>
+                </div>
+            </section>
+            ${resumenHtml}
+            <section class="factura-pdf__table">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Cliente</th>
+                            <th>Placa</th>
+                            <th>Entrada</th>
+                            <th>Salida</th>
+                            <th>Tiempo</th>
+                            <th>Monto</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${filasHtml}
+                    </tbody>
+                </table>
+            </section>
+            <section class="factura-pdf__notes">
+                <p><strong>Notas:</strong> Este documento consolida las operaciones cerradas dentro del período filtrado. Todos los importes expresados en Soles (PEN). Documento generado automáticamente por el sistema Los Portales.</p>
+            </section>
+            <footer class="factura-pdf__footer">
+                © ${fechaGeneracion.getFullYear()} Los Portales · Sistema de Estacionamientos · Documento no tributario.
+            </footer>
+        </div>
+    `;
+
+    return wrapper;
+}
+
+function formatearMoneda(valor) {
+    return `S/ ${Number(valor || 0).toFixed(2)}`;
+}
+
+function sanitizarTexto(valor) {
+    if (valor === null || valor === undefined) return '';
+    return String(valor)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
 }
 
 // Mostrar error

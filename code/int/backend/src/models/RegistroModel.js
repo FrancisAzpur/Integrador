@@ -79,7 +79,7 @@ class RegistroModel {
             if (!espacio) {
                 throw new Error('Espacio no encontrado');
             }
-            if (espacio.estado !== 'disponible') {
+            if (!this.esEstadoLibre(espacio.estado)) {
                 throw new Error('El espacio no está disponible');
             }
 
@@ -168,8 +168,8 @@ class RegistroModel {
                 montoTotal != null ? montoTotal : null
             );
 
-            // Liberar espacio
-            await this.espacioDAO.updateEstado(registro.espacioId, 'libre');
+            // Liberar espacio (acepta tanto 'libre' como 'disponible' según configuración de la BD)
+            await this.liberarEspacioFlexible(registro.espacioId);
 
             const actualizado = await this.registroDAO.getRegistroWithDetails(registroId);
             // Adjuntar desglose calculado (no se almacena en BD, sólo respuesta útil)
@@ -340,5 +340,36 @@ class RegistroModel {
         }
     }
 }
+
+const ESTADOS_LIBRES = ['libre', 'disponible'];
+
+RegistroModel.prototype.esEstadoLibre = function(estado) {
+    return ESTADOS_LIBRES.includes(String(estado || '').toLowerCase());
+};
+
+RegistroModel.prototype.liberarEspacioFlexible = async function(espacioId) {
+    let ultimoError = null;
+    for (const estado of ESTADOS_LIBRES) {
+        try {
+            await this.espacioDAO.updateEstado(espacioId, estado);
+            if (estado !== ESTADOS_LIBRES[0]) {
+                console.warn(`⚠️ Espacio ${espacioId} liberado usando estado alternativo '${estado}'`);
+            }
+            return estado;
+        } catch (error) {
+            ultimoError = error;
+            if (!this.errorPorEstadoInvalido(error)) {
+                throw error;
+            }
+            console.warn(`⚠️ Estado '${estado}' no válido para espacios. Intentando con siguiente opción...`);
+        }
+    }
+    throw ultimoError || new Error('No se pudo liberar el espacio: estados incompatibles');
+};
+
+RegistroModel.prototype.errorPorEstadoInvalido = function(error) {
+    const mensaje = String(error && error.message ? error.message : '').toLowerCase();
+    return mensaje.includes('data truncated') || mensaje.includes('incorrect') || mensaje.includes('enum');
+};
 
 module.exports = RegistroModel;
