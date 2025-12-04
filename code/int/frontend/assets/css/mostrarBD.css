@@ -28,17 +28,48 @@ body {
     padding: 1.5rem 0;
     box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
     text-align: center;
+    position: relative;
+}
+
+.myheader::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0,0 L100,0 L100,100 Z" fill="rgba(255,255,255,0.1)"/></svg>');
+    background-size: cover;
+    pointer-events: none;
 }
 
 .myheader h1 {
-    margin: 0 0 0.5rem 0;
+    display: inline-block;
     font-weight: 700;
     font-size: 2rem;
+    margin-left: 15px;
+    align-items: center;
+    font-weight: 500;
+    font-size: 28px;
 }
 
 .myheader p {
     margin: 0;
     opacity: 0.9;
+}
+
+.mycontainerr {
+    width: 90%;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.flex {
+    display: flex;
+    align-items: center;
 }
 
 .mycontainer {
@@ -50,6 +81,30 @@ body {
 
 .padding-xl {
     padding: 3rem 0;
+}
+
+.logo-img {
+    display: flex;
+    margin-left: 13px;
+    max-height: 60px;
+    width: auto;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+    transition: transform 0.3s ease;
+    padding: 0;
+}
+
+.admin-badge {
+    background-color: var(--color-accent);
+    color: var(--color-secondary);
+    font-size: 0.7rem;
+    padding: 0.3rem 0.8rem;
+    border-radius: 20px;
+    margin-left: 0.8rem;
+    vertical-align: middle;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
 }
 
 /* Navegación de vistas */
@@ -248,7 +303,6 @@ tbody tr:nth-child(even):hover {
     display: flex;
     justify-content: center;
     gap: 10px;
-    margin-top: 2rem;
 }
 
 .btn-back {
@@ -462,6 +516,15 @@ tbody tr:nth-child(even):hover {
 
 .modal-requisitos li {
     margin-bottom: 5px;
+}
+
+footer {
+    background: linear-gradient(135deg, var(--color-secondary) 0%, #1a2d3f 100%);
+    color: white;
+    padding: 2rem 0;
+    margin-top: auto;
+    position: relative;
+    text-align: center;
 }
 
 .modal-footer {

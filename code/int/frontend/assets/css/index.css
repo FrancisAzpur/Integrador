@@ -1,124 +1,155 @@
- :root {
-     --color-primary: #114488E6;
-     --color-white: #FFFFFF;
-     --color-dark: #363636;
-     --color-dark-blue: #0D1B2A;
-     --color-light-gray: #dddddd;
-     --color-dark-gray: #222222;
-     --color-accent: #FFD700;
-     --color-danger: #df0b0b;
-     --color-light: #fffcfc;
- }
+:root {
+    --color-primary: #114488E6;
+    --color-secondary: #0D1B2A;
+    --color-white: #FFFFFF;
+    --color-dark: #363636;
+    --color-dark-blue: #0D1B2A;
+    --color-light-gray: #dddddd;
+    --color-dark-gray: #222222;
+    --color-accent: #FFD700;
+    --color-danger: #df0b0b;
+    --color-light: #fffcfc;
+}
 
- body {
-     font-family: Arial, Helvetica, sans-serif;
-     background-color: var(--color-white);
-     color: var(--color-dark);
- }
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background-color: var(--color-white);
+    color: var(--color-dark);
+}
 
- .custom-header {
-     background-color: var(--color-light);
-     padding: 1.5rem 0;
-     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
- }
+.custom-header {
+    background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%);
+    color: white;
+    padding: 1.5rem 0;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    position: relative; /* Importante para contener el ::before */
+    overflow: hidden;    /* Evita que el pseudo-elemento sobresalga */
+    z-index: 1;
+}
 
- .logo-container {
-     max-width: 200px;
-     margin: 0 auto;
- }
+.custom-header::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'><path d='M0,0 L100,0 L100,100 Z' fill='rgba(255,255,255,0.1)'/></svg>");
+    background-size: cover;
+    z-index: 0; /* Lo envía al fondo */
+    opacity: 0.4; /* Suaviza el efecto visual */
+}
 
- .logo-img {
-     width: 100%;
-     height: auto;
-     border-radius: 8px;
- }
+.logo-container {
+    max-width: 200px;
+    margin: 0 auto;
+}
 
- .role-section {
-     padding: 4rem 0;
-     background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
-     min-height: 70vh;
-     display: flex;
-     align-items: center;
- }
+.logo-img {
+    width: 100%;
+    height: auto;
+    border-radius: 8px;
+}
 
- .role-card {
-     background-color: var(--color-white);
-     border-radius: 12px;
-     padding: 2rem;
-     text-align: center;
-     box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-     transition: transform 0.3s ease, box-shadow 0.3s ease;
-     height: 100%;
-     border: none;
-     text-decoration: none;
-     color: inherit;
-     display: block;
- }
+.role-section {
+    padding: 4rem 0;
+    background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+    min-height: 70vh;
+    display: flex;
+    align-items: center;
+}
 
- .role-card:hover {
-     transform: translateY(-5px);
-     box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
-     text-decoration: none;
-     color: inherit;
- }
+.role-card {
+    background-color: var(--color-white);
+    border-radius: 12px;
+    padding: 2rem;
+    text-align: center;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    height: 100%;
+    border: none;
+    text-decoration: none;
+    color: inherit;
+    display: block;
+}
 
- .role-icon {
-     width: 100px;
-     height: 100px;
-     margin: 0 auto 1.5rem;
-     display: flex;
-     align-items: center;
-     justify-content: center;
-     background-color: var(--color-light);
-     border-radius: 50%;
-     padding: 1rem;
- }
+.role-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+    text-decoration: none;
+    color: inherit;
+}
 
- .role-icon img {
-     max-width: 100%;
-     max-height: 100%;
- }
+.role-icon {
+    width: 100px;
+    height: 100px;
+    margin: 0 auto 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--color-light);
+    border-radius: 50%;
+    padding: 1rem;
+}
 
- .role-title {
-     font-weight: 600;
-     margin-bottom: 0.5rem;
-     color: var(--color-dark-blue);
- }
+.role-icon img {
+    max-width: 100%;
+    max-height: 100%;
+}
 
- .role-description {
-     color: var(--color-dark-gray);
-     font-size: 0.9rem;
- }
+.role-title {
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+    color: var(--color-dark-blue);
+}
 
- .section-title {
-     color: var(--color-dark-blue);
-     margin-bottom: 3rem;
-     font-weight: 700;
-     position: relative;
- }
+.role-description {
+    color: var(--color-dark-gray);
+    font-size: 0.9rem;
+}
 
- .section-title::after {
-     content: '';
-     position: absolute;
-     bottom: -10px;
-     left: 50%;
-     transform: translateX(-50%);
-     width: 80px;
-     height: 3px;
-     background-color: var(--color-accent);
- }
+.section-title {
+    color: var(--color-dark-blue);
+    margin-bottom: 3rem;
+    font-weight: 700;
+    position: relative;
+}
 
- @media (max-width: 768px) {
-     .role-section {
-         padding: 2rem 0;
-     }
+.section-title::after {
+    content: '';
+    position: absolute;
+    bottom: -10px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 80px;
+    height: 3px;
+    background-color: var(--color-accent);
+}
 
-     .role-card {
-         margin-bottom: 1.5rem;
-     }
- }
+footer {
+    background: linear-gradient(135deg, var(--color-secondary) 0%, #1a2d3f 100%);
+    color: white;
+    padding: 2rem 0;
+    margin-top: auto;
+    position: relative;
+    text-align: center;
+}
 
- .role-icon {
+.container {
+    text-align: center;
+}
+
+@media (max-width: 768px) {
+    .role-section {
+        padding: 2rem 0;
+    }
+
+    .role-card {
+        margin-bottom: 1.5rem;
+    }
+}
+
+.role-icon {
     margin-bottom: 1.5rem;
     display: flex;
     justify-content: center;
@@ -128,11 +159,13 @@
 
 .role-icon i {
     font-size: 4rem;
-    color: var(--color-primary); /* Color azul de Bootstrap */
+    color: var(--color-primary);
+    /* Color azul de Bootstrap */
     transition: all 0.3s ease;
 }
 
 .role-card:hover .role-icon i {
     transform: scale(1.1);
-    color: var(--color-accent); /* Color azul más oscuro al hacer hover */
+    color: var(--color-accent);
+     /* Color azul más oscuro al hacer hover */
 }

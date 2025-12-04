@@ -92,7 +92,7 @@ async function exportarBaseDatos() {
         sqlScript += `-- ============================================================\n`;
 
         // Guardar archivo
-        const archivoSalida = path.join(__dirname, '..', 'BaseDeDatos', 'backup_completo_parkingdb.sql');
+        const archivoSalida = path.join(__dirname, '..', 'BaseDeDatos', 'BASEDATOS-FIN.sql');
         fs.writeFileSync(archivoSalida, sqlScript, 'utf8');
 
         console.log(`\n✅ Exportación completada exitosamente`);

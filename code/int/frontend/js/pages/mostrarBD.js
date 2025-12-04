@@ -515,12 +515,21 @@ function mostrarEspacios() {
 
     tbody.innerHTML = dataActual.map(espacio => {
         const estadoClass = espacio.estado === 'disponible' ? 'status-available' : 'status-occupied';
+        
+        // Prioridad: Tipo del vehículo actual (si está ocupado) > Tipo asignado al espacio > Fallback
+        let tipoVehiculoTexto = espacio.tipoVehiculo || espacio.nombreTipoVehiculo;
+        
+        if (!tipoVehiculoTexto) {
+            if (espacio.tipoVehiculoId === 1) tipoVehiculoTexto = 'Automóvil';
+            else if (espacio.tipoVehiculoId === 2) tipoVehiculoTexto = 'Camioneta';
+            else tipoVehiculoTexto = 'Sin asignar';
+        }
 
         return `
             <tr>
                 <td>${espacio.id}</td>
                 <td><strong>${espacio.codigoEspacio}</strong></td>
-                <td>${espacio.tipoVehiculoId || 'Sin asignar'}</td>
+                <td>${tipoVehiculoTexto}</td>
                 <td><span class="${estadoClass}">${espacio.estado}</span></td>
             </tr>
         `;

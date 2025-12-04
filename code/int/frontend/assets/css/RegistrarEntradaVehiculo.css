@@ -57,6 +57,7 @@ body {
     bottom: 0;
     background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0,0 L100,0 L100,100 Z" fill="rgba(255,255,255,0.1)"/></svg>');
     background-size: cover;
+    pointer-events: none;
 }
 
 .logo-img {
@@ -70,6 +71,17 @@ body {
     transform: scale(1.05);
 }
 
+.header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.left-group {
+    display: flex;
+    align-items: center;
+}
+
 .admin-badge {
     background-color: var(--color-accent);
     color: var(--color-secondary);
@@ -81,6 +93,11 @@ body {
     font-weight: 700;
     letter-spacing: 0.5px;
     box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+}
+
+.action-buttons {
+    display: flex;
+    justify-content: flex-end;
 }
 
 .back-btn {
@@ -98,6 +115,10 @@ body {
     background-color: rgba(255, 255, 255, 0.1);
     color: white;
     text-decoration: none;
+}
+
+.mb-0 {
+    margin-left: 15px;
 }
 
 /* ====================== */
@@ -161,7 +182,6 @@ body {
 /* Ajustes específicos para el encabezado de la tarjeta en RegistrarEntradaVehiculo */
 .elegant-card .card-header {
     position: relative;
-    padding: 1.8rem 2rem;
 }
 
 .elegant-card .card-header .back-btn {
@@ -623,6 +643,7 @@ body {
 /* ====================== */
 /* FOOTER */
 /* ====================== */
+
 footer {
     background: linear-gradient(135deg, var(--color-secondary) 0%, #1a2d3f 100%);
     color: white;

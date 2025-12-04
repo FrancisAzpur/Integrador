@@ -1,11 +1,19 @@
 /* ============================================================
-   GESTIONAR ESPACIOS - CSS COMPLETO
+   GESTIONAR ESPACIOS - CSS COMPLETO (ESTILO UNIFICADO)
    ============================================================ */
 
 :root {
+    /* Variables de administrador.css */
     --color-primary: #114488;
     --color-secondary: #0D1B2A;
     --color-accent: #FFD700;
+    --color-light: #f8f9fa;
+    --color-dark: #343a40;
+    --color-success: #198754;
+    --color-danger: #dc3545;
+    --color-info: #0dcaf0;
+
+    /* Variables específicas de gestionarEspacios */
     --color-libre: #4CAF50;
     --color-ocupado: #f44336;
     --color-pasillo: #607D8B;
@@ -19,39 +27,80 @@
 
 body {
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    /* Fondo unificado */
+    background: linear-gradient(135deg, #f5f7fa 0%, #e4e8ed 100%);
+    color: var(--color-dark);
     min-height: 100vh;
     display: flex;
     flex-direction: column;
 }
 
 /* ==========================================
-   HEADER
+   HEADER (Unificado)
    ========================================== */
 .custom-header {
-    background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+    background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%);
     color: white;
     padding: 1.5rem 0;
-    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+    position: relative;
+    overflow: hidden;
+}
+
+.custom-header::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0,0 L100,0 L100,100 Z" fill="rgba(255,255,255,0.1)"/></svg>');
+    background-size: cover;
 }
 
 .back-btn {
-    background-color: rgba(255, 255, 255, 0.15);
+    background-color: transparent;
     color: white !important;
-    padding: 0.5rem 1.2rem;
-    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    border-radius: 5px;
+    padding: 8px 15px;
+    transition: all 0.3s;
     text-decoration: none !important;
-    transition: all 0.3s ease;
-    border: 1px solid rgba(255, 255, 255, 0.3);
-    cursor: pointer !important;
-    pointer-events: auto !important;
-    z-index: 9999 !important;
+    display: inline-block;
+    cursor: pointer;
+    z-index: 10;
     position: relative;
 }
 
 .back-btn:hover {
-    background-color: rgba(255, 255, 255, 0.3);
+    background-color: rgba(255, 255, 255, 0.1);
+    color: white !important;
     transform: translateY(-2px);
+}
+
+.admin-badge {
+    background-color: var(--color-accent);
+    color: var(--color-secondary);
+    font-size: 0.7rem;
+    padding: 0.3rem 0.8rem;
+    border-radius: 20px;
+    margin-left: 0.8rem;
+    vertical-align: middle;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+}
+
+.logo-img {
+    max-height: 60px;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+    transition: transform 0.3s ease;
+    margin-right: 1rem;
+}
+
+.logo-img:hover {
+    transform: scale(1.05);
 }
 
 /* ==========================================
@@ -59,24 +108,60 @@ body {
    ========================================== */
 .main-container {
     flex: 1;
-    padding: 2rem 0;
+    padding: 3rem 0;
+    position: relative;
 }
 
+/* Estilo tipo .options-card de administrador.css */
 .content-container {
-    background: white;
-    border-radius: 15px;
-    padding: 2rem;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+    border-radius: 20px;
+    padding: 3rem;
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    position: relative;
+    overflow: hidden;
+    backdrop-filter: blur(10px);
+    animation: fadeInUp 0.8s ease-out;
 }
 
-h1 {
-    text-align: center;
+.content-container::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--color-primary) 0%, var(--color-accent) 100%);
+}
+
+/* Título estilo .section-title */
+h1.font {
     color: var(--color-primary);
-    margin-bottom: 1rem;
-    font-size: 2rem;
-    font-weight: 700;
+    font-weight: 800;
+    margin-bottom: 2rem;
+    text-align: center;
+    position: relative;
+    padding-bottom: 15px;
+    font-size: 2.2rem;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
 
+h1.font::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100px;
+    height: 4px;
+    background: linear-gradient(90deg, var(--color-primary) 0%, var(--color-accent) 100%);
+    border-radius: 2px;
+}
+
+/* ==========================================
+   CONTADOR Y GRID (Específico de esta página)
+   ========================================== */
 .contador {
     text-align: center;
     font-size: 1.3rem;
@@ -89,9 +174,6 @@ h1 {
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 }
 
-/* ==========================================
-   ESTACIONAMIENTO GRID
-   ========================================== */
 #estacionamiento {
     display: flex;
     justify-content: center;
@@ -300,13 +382,25 @@ h1 {
 }
 
 /* ==========================================
-   FOOTER
+   FOOTER (Unificado)
    ========================================== */
 footer {
-    background: var(--color-secondary);
+    background: linear-gradient(135deg, var(--color-secondary) 0%, #1a2d3f 100%);
     color: white;
     padding: 2rem 0;
     margin-top: auto;
+    position: relative;
+    text-align: center;
+}
+
+footer::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.3) 50%, transparent 100%);
 }
 
 footer h5 {
@@ -326,9 +420,26 @@ footer h5 {
         width: 100px;
         height: 60px;
     }
+
+    .content-container {
+        padding: 1.5rem;
+    }
+    
+    h1.font {
+        font-size: 1.5rem;
+    }
 }
+
 /* ==========================================
-   MODAL ANIMADO CON CARRO
+   ANIMACIONES
+   ========================================== */
+@keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* ==========================================
+   MODAL ANIMADO CON CARRO (Mantenido)
    ========================================== */
 
 /* Backdrop del modal */

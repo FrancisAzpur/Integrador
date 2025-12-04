@@ -26,6 +26,9 @@ class EspacioDAO extends BaseDAO {
                 v.placa AS placaVehiculo,
                 tv.nombreTipo AS tipoVehiculo,
                 
+                -- Información del Tipo de Espacio (Nombre del tipo de vehículo asignado)
+                tv_espacio.nombreTipo AS nombreTipoVehiculo,
+
                 -- Información del Cliente
                 c.nombre AS clienteNombre,
                 CONCAT(c.primerApellido, ' ', c.segundoApellido) AS clienteApellido,
@@ -40,6 +43,7 @@ class EspacioDAO extends BaseDAO {
             FROM ${this.tabla} e
             LEFT JOIN Vehiculos v ON e.vehiculoActualId = v.id
             LEFT JOIN TiposVehiculo tv ON v.tipoVehiculoId = tv.id
+            LEFT JOIN TiposVehiculo tv_espacio ON e.tipoVehiculoId = tv_espacio.id
             LEFT JOIN Clientes c ON v.clienteId = c.id
             LEFT JOIN Registros r ON e.id = r.espacioId AND r.horaSalida IS NULL
             ORDER BY e.codigoEspacio
